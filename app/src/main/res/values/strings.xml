@@ -146,6 +146,41 @@
     <string name="intervention_notes_placeholder">Ex.: equipamentos em pleno funcionamento.</string>
     <string name="intervention_notes_counter">%1$d/%2$d</string>
 
+    <!-- Registo de consumíveis (card #100) -->
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="close">Fechar</string>
+    <string name="consumables_title">Produtos aplicados</string>
+    <string name="consumables_subtitle">Materiais gastos da carrinha nesta visita</string>
+    <string name="consumables_empty">Ainda não registou produtos.</string>
+    <string name="consumables_unknown">Produto desconhecido</string>
+    <string name="consumables_open">Registar produtos</string>
+    <string name="consumables_sheet_title">Registar consumo</string>
+    <string name="consumables_sheet_subtitle">Selecione os produtos gastos nesta visita</string>
+    <string name="consumables_search_placeholder">Pesquisar produto (ex.: cloro, pastilhas…)</string>
+    <string name="consumables_search_empty">Nenhum produto encontrado.</string>
+    <string name="consumables_selected_title">Produtos a registar</string>
+    <string name="consumables_selected_empty">Pesquise um produto ou use os atalhos abaixo.</string>
+    <string name="consumables_quick_add">ADICIONAR RÁPIDO (PREVISTOS NO SERVIÇO)</string>
+    <string name="consumables_stock">Stock em armazém: %1$s</string>
+    <string name="consumables_stock_limit">Só há %1$s em armazém. Peça ao backoffice para acertar o stock.</string>
+    <string name="consumables_stock_note">O stock só é abatido ao concluir a intervenção.</string>
+    <string name="consumables_total">Total: %1$s (%2$s)</string>
+    <string name="consumables_add_description">Adicionar %1$s</string>
+    <string name="consumables_remove_description">Retirar %1$s da lista</string>
+    <string name="consumables_increase_description">Aumentar a quantidade de %1$s</string>
+    <string name="consumables_decrease_description">Diminuir a quantidade de %1$s</string>
+    <plurals name="consumables_products">
+        <item quantity="one">%1$d produto</item>
+        <item quantity="many">%1$d produtos</item>
+        <item quantity="other">%1$d produtos</item>
+    </plurals>
+    <plurals name="consumables_units">
+        <item quantity="one">%1$d unidade</item>
+        <item quantity="many">%1$d unidades</item>
+        <item quantity="other">%1$d unidades</item>
+    </plurals>
+
     <!-- Perfil -->
     <string name="profile_username">Nome de utilizador</string>
     <string name="profile_role">Perfil</string>

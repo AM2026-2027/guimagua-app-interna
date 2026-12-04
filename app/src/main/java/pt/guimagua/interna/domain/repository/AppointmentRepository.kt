@@ -2,6 +2,7 @@ package pt.guimagua.interna.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import pt.guimagua.interna.domain.model.Appointment
+import pt.guimagua.interna.domain.model.ConsumableUsage
 import pt.guimagua.interna.domain.model.DataError
 import java.time.Instant
 
@@ -34,6 +35,9 @@ interface AppointmentRepository {
     fun setChecklistItem(id: String, task: String, done: Boolean)
 
     fun updateTechNotes(id: String, notes: String)
+
+    /** Produtos gastos na intervenção (`consumables_used`). O stock só é abatido ao concluir (D-10). */
+    fun setConsumablesUsed(id: String, items: List<ConsumableUsage>)
 
     /** Escritas recusadas pelo servidor (ex.: visita cancelada entretanto no backoffice). */
     fun writeFailures(): Flow<DataError>

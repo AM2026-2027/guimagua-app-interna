@@ -19,6 +19,7 @@ import pt.guimagua.interna.data.firestore.toDataException
 import pt.guimagua.interna.data.firestore.toObjectOrNull
 import pt.guimagua.interna.domain.model.Appointment
 import pt.guimagua.interna.domain.model.AppointmentStatus
+import pt.guimagua.interna.domain.model.ConsumableUsage
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.repository.AppointmentRepository
 import pt.guimagua.interna.domain.repository.DayAppointments
@@ -109,6 +110,20 @@ class FirestoreAppointmentRepository @Inject constructor(
         ).reportFailures()
     }
 
+    // Grava a lista inteira: é um rascunho editado no painel e guardado de uma vez.
+    override fun setConsumablesUsed(id: String, items: List<ConsumableUsage>) {
+        val value = items.map { usage ->
+            mapOf(
+                CONSUMABLE_ID to usage.consumableId,
+                // Quantidades inteiras ficam como inteiros no Firestore (o stock físico é Integer, D-10).
+                QUANTITY_USED to usage.quantityUsed.let { if (it % 1.0 == 0.0) it.toLong() else it },
+            )
+        }
+        appointments.document(id).update(
+            mapOf(CONSUMABLES_USED to value, UPDATED_AT to FieldValue.serverTimestamp()),
+        ).reportFailures()
+    }
+
     override fun writeFailures(): Flow<DataError> = failures.asSharedFlow()
 
     /** Não espera pela rede (RNF-TEC01); só avisa quando o servidor recusa a escrita. */
@@ -123,6 +138,9 @@ class FirestoreAppointmentRepository @Inject constructor(
         const val CHECKIN_TIMESTAMP = "checkin_timestamp"
         const val CHECKLIST_RESULTS = "checklist_results"
         const val TECH_NOTES = "tech_notes"
+        const val CONSUMABLES_USED = "consumables_used"
+        const val CONSUMABLE_ID = "consumable_id"
+        const val QUANTITY_USED = "quantity_used"
         const val UPDATED_AT = "updated_at"
 
         /** Um dia de trabalho (08:00–19:00) nunca chega perto disto; é só um limite de segurança. */
