@@ -1,0 +1,8 @@
+# Mantém os finais de linha corretos para o CI em Linux.
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.webp binary
