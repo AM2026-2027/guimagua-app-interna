@@ -47,8 +47,43 @@
     <string name="tab_today">Serviços do dia</string>
     <string name="tab_surveys">Vistorias</string>
     <string name="tab_profile">Perfil</string>
-    <string name="today_placeholder">Aqui vão aparecer os serviços atribuídos para hoje.</string>
     <string name="surveys_placeholder">Aqui vão aparecer as visitas de vistoria agendadas.</string>
+
+    <!-- Agenda do dia (card #98, RF-TEC01) -->
+    <string name="agenda_greeting">Olá, %1$s</string>
+    <string name="agenda_greeting_no_name">Olá</string>
+    <string name="agenda_today_header">Hoje, %1$s</string>
+    <string name="agenda_week">Semana %1$d</string>
+    <plurals name="agenda_visits_count">
+        <item quantity="one">%1$d visita agendada</item>
+        <item quantity="many">%1$d visitas agendadas</item>
+        <item quantity="other">%1$d visitas agendadas</item>
+    </plurals>
+    <string name="agenda_completed_percent">%1$d%% concluído</string>
+    <string name="agenda_summary_legend">Concluídas: %1$d · Em curso: %2$d · Pendentes: %3$d</string>
+    <string name="agenda_route_title">Roteiro cronológico</string>
+    <string name="agenda_empty">Sem visitas para este dia.</string>
+    <string name="agenda_offline">Sem ligação: a mostrar os dados guardados no dispositivo.</string>
+    <string name="agenda_details_unavailable">Não foi possível carregar todos os dados das visitas (cliente, piscina ou serviço).</string>
+    <string name="agenda_client_unknown">Cliente não associado</string>
+    <string name="agenda_time_range">%1$s – %2$s</string>
+    <string name="agenda_volume">%1$s m³</string>
+    <string name="agenda_open_maps">Abrir no Waze / Maps</string>
+    <string name="agenda_call_client">Telefonar a %1$s</string>
+    <string name="agenda_retry">Tentar de novo</string>
+    <string name="agenda_error_permission_denied">Sem permissão para ler a agenda. Confirme com o administrador que as regras do Firestore estão publicadas.</string>
+    <string name="agenda_error_missing_index">A agenda ainda não está configurada: falta criar o índice da coleção appointments na consola do Firebase.</string>
+    <string name="agenda_error_unavailable">Sem ligação e sem dados guardados. Ligue-se à internet e tente de novo.</string>
+    <string name="agenda_error_unknown">Não foi possível carregar a agenda. Tente de novo.</string>
+    <string name="service_type_maintenance">Manutenção</string>
+    <string name="service_type_repair">Reparação</string>
+    <string name="service_type_commercial_survey">Vistoria comercial</string>
+    <string name="service_type_unknown">Serviço</string>
+    <string name="status_scheduled">Pendente</string>
+    <string name="status_in_progress">Em curso</string>
+    <string name="status_completed">Concluído</string>
+    <string name="status_cancelled">Cancelado</string>
+    <string name="status_unknown">Estado desconhecido</string>
 
     <!-- Perfil -->
     <string name="profile_username">Nome de utilizador</string>

@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import pt.guimagua.interna.domain.model.UserRole
+import pt.guimagua.interna.ui.agenda.AgendaRoute
 import pt.guimagua.interna.ui.auth.ChangePasswordRoute
 import pt.guimagua.interna.ui.auth.LoginRoute
 import pt.guimagua.interna.ui.auth.SessionDestination
@@ -51,6 +52,7 @@ fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) 
                 ?: UserRole.TECHNICIAN
             HomeScreen(
                 role = role,
+                todayContent = { modifier -> AgendaRoute(modifier = modifier) },
                 profileContent = { modifier ->
                     ProfileRoute(
                         onSignedOut = { navigate(SessionDestination.Login()) },
