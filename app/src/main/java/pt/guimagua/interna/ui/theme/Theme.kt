@@ -1,28 +1,38 @@
 package pt.guimagua.interna.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
-private val LightColors = lightColorScheme(
-    primary = GuimaguaBlue,
-    secondary = GuimaguaTeal,
+private val GuimaguaColors = lightColorScheme(
+    primary = GuimaguaPrimary,
+    onPrimary = Color.White,
+    primaryContainer = GuimaguaPrimaryContainer,
+    onPrimaryContainer = GuimaguaPrimaryDark,
+    secondary = GuimaguaPrimaryDark,
+    onSecondary = Color.White,
+    secondaryContainer = GuimaguaPrimaryContainer,
+    onSecondaryContainer = GuimaguaPrimaryDark,
+    background = GuimaguaBackground,
+    onBackground = GuimaguaText,
+    surface = GuimaguaSurface,
+    onSurface = GuimaguaText,
+    surfaceContainer = GuimaguaSurface,
+    onSurfaceVariant = GuimaguaTextMuted,
+    outline = GuimaguaOutline,
+    outlineVariant = GuimaguaOutline,
+    error = GuimaguaError,
+    onError = Color.White,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = GuimaguaBlueDark,
-    secondary = GuimaguaTeal,
-)
-
+/** Tema da app. Para já só existe o tema claro, com as cores da marca (sem cores dinâmicas do sistema). */
 @Composable
-fun GuimaguaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun GuimaguaTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = GuimaguaColors,
+        typography = Typography(),
         content = content,
     )
 }
