@@ -136,6 +136,7 @@
     <string name="unit_grams_per_litre">g/L</string>
     <string name="reading_ph_decrease">Diminuir o pH 0,1</string>
     <string name="reading_ph_increase">Aumentar o pH 0,1</string>
+    <string name="reading_error_required">Obrigatório para concluir a intervenção.</string>
     <string name="reading_error_not_a_number">Valor inválido. Use só números (ex.: 7,4).</string>
     <string name="reading_error_out_of_range">Fora do intervalo válido (%1$s a %2$s).</string>
     <string name="reading_outside_ideal">Fora do ideal (%1$s a %2$s).</string>
@@ -189,4 +190,69 @@
     <string name="role_admin">Administrador</string>
     <string name="role_client">Cliente</string>
     <string name="role_unknown">Desconhecido</string>
+
+    <!-- Finalização e evidências (cards #101 e #111) -->
+    <string name="evidence_title">Evidência técnica (Antes / Depois)</string>
+    <string name="evidence_subtitle">Registo fotográfico obrigatório</string>
+    <string name="evidence_badge">Anexadas: %1$d/%2$d</string>
+    <string name="evidence_before">Antes</string>
+    <string name="evidence_after">Depois</string>
+    <string name="evidence_take">Tirar foto</string>
+    <string name="evidence_replace">Substituir</string>
+    <string name="evidence_add_extra">Anexar foto extra (casa das máquinas, filtros…)</string>
+    <string name="evidence_extra_label">Foto extra %1$d</string>
+    <string name="evidence_remove_extra">Retirar %1$s</string>
+    <string name="evidence_uploading">A enviar…</string>
+    <string name="evidence_sent">Enviada</string>
+    <string name="evidence_missing">Ainda sem foto</string>
+    <string name="evidence_retry">Tentar de novo</string>
+    <string name="evidence_gps_note">Com a localização ativa, cada foto leva o carimbo GPS do local.</string>
+    <string name="evidence_capture_failed">Não foi possível preparar a câmara. Tente de novo.</string>
+    <string name="evidence_camera_unavailable">Não há nenhuma app de câmara disponível neste dispositivo.</string>
+    <string name="evidence_error_permission">Envio recusado. Confirme com o backoffice se esta visita é sua.</string>
+    <string name="evidence_error_offline">Sem ligação: o envio falhou.</string>
+    <string name="evidence_error_unknown">Não foi possível enviar.</string>
+    <string name="signature_title">Validação e assinatura</string>
+    <string name="signature_subtitle">Aprovação presencial do relatório da intervenção</string>
+    <string name="signature_client_present">Cliente presente no local</string>
+    <string name="signature_not_needed">Sem o cliente no local, a intervenção é concluída sem assinatura.</string>
+    <string name="signature_pad_description">Quadro para o cliente assinar com o dedo</string>
+    <string name="signature_pad_empty">Por assinar</string>
+    <string name="signature_pad_signed">Assinado</string>
+    <string name="signature_pad_hint">Assine aqui</string>
+    <string name="signature_clear">Limpar assinatura</string>
+    <string name="signature_confirm">Confirmar assinatura</string>
+    <string name="signature_saved">Assinatura do cliente guardada</string>
+    <string name="signature_resign">Assinar de novo</string>
+    <string name="signature_uploading">A enviar a assinatura…</string>
+    <string name="signature_too_short">A assinatura está incompleta. Peça ao cliente para assinar de novo.</string>
+    <string name="complete_button">Concluir intervenção</string>
+    <string name="complete_autosave_note">O que já registou fica guardado; pode sair e voltar a esta visita.</string>
+    <string name="complete_dialog_title">Concluir a intervenção?</string>
+    <string name="complete_summary_tasks">Tarefas feitas: %1$d/%2$d</string>
+    <string name="complete_summary_readings">Leituras: %1$s</string>
+    <string name="complete_stock_note">O stock dos produtos aplicados é abatido agora. Depois de concluída, a intervenção já não pode ser alterada na app.</string>
+    <string name="complete_confirm">Concluir</string>
+    <string name="complete_done">Intervenção concluída.</string>
+    <string name="complete_rejected">O servidor recusou a conclusão. A visita voltou a ficar em curso.</string>
+    <string name="complete_blocker_not_in_progress">A intervenção não está em curso.</string>
+    <string name="complete_blocker_readings">Preencha as leituras obrigatórias (pH, cloro e temperatura) com valores válidos.</string>
+    <string name="complete_blocker_before">Falta a foto \"Antes\".</string>
+    <string name="complete_blocker_after">Falta a foto \"Depois\".</string>
+    <string name="complete_blocker_signature">Falta a assinatura do cliente (ou desligue \"Cliente presente no local\").</string>
+    <plurals name="complete_pending_tasks">
+        <item quantity="one">Falta %1$d tarefa da checklist. Pode concluir mesmo assim.</item>
+        <item quantity="many">Faltam %1$d tarefas da checklist. Pode concluir mesmo assim.</item>
+        <item quantity="other">Faltam %1$d tarefas da checklist. Pode concluir mesmo assim.</item>
+    </plurals>
+    <plurals name="complete_summary_products">
+        <item quantity="one">%1$d produto aplicado</item>
+        <item quantity="many">%1$d produtos aplicados</item>
+        <item quantity="other">%1$d produtos aplicados</item>
+    </plurals>
+    <plurals name="complete_summary_photos">
+        <item quantity="one">%1$d fotografia</item>
+        <item quantity="many">%1$d fotografias</item>
+        <item quantity="other">%1$d fotografias</item>
+    </plurals>
 </resources>

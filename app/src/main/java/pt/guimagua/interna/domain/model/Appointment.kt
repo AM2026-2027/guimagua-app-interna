@@ -28,6 +28,10 @@ data class Appointment(
     val techName: String,
     /** Notas do técnico para o relatório. O `notes` é do backoffice (notas do agendamento). */
     val techNotes: String,
+    /** Campo novo (finalizacao-evidencias): caminho da assinatura do cliente no Storage. */
+    val signaturePath: String? = null,
+    /** Campo novo (finalizacao-evidencias): hora em que a intervenção foi concluída. */
+    val checkoutTimestamp: Instant? = null,
 )
 
 /** Quantidade de um consumível gasta na intervenção (`appointments.consumables_used`). */

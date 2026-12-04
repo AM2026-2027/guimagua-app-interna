@@ -91,6 +91,7 @@ private fun ReadingField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         supportingText = {
             when {
+                error == ReadingError.REQUIRED -> Text(stringResource(R.string.reading_error_required))
                 error == ReadingError.NOT_A_NUMBER -> Text(stringResource(R.string.reading_error_not_a_number))
                 error == ReadingError.OUT_OF_RANGE -> Text(
                     stringResource(

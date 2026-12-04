@@ -40,5 +40,13 @@ interface AppointmentRepository {
     fun setConsumablesUsed(id: String, items: List<ConsumableUsage>)
 
     /** Escritas recusadas pelo servidor (ex.: visita cancelada entretanto no backoffice). */
+    /** Acrescenta uma foto a `photo_paths` (sem repetidos). */
+    fun addPhotoPath(id: String, path: String)
+
+    fun removePhotoPath(id: String, path: String)
+
+    /** Caminho da assinatura do cliente no Storage (campo novo `signature_path`). */
+    fun setSignaturePath(id: String, path: String)
+
     fun writeFailures(): Flow<DataError>
 }

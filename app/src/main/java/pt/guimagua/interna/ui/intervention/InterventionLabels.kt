@@ -2,6 +2,7 @@ package pt.guimagua.interna.ui.intervention
 
 import androidx.annotation.StringRes
 import pt.guimagua.interna.R
+import pt.guimagua.interna.domain.intervention.ClosureBlocker
 import pt.guimagua.interna.domain.intervention.ReadingKind
 import pt.guimagua.interna.domain.intervention.StartBlocker
 import pt.guimagua.interna.domain.model.DataError
@@ -34,6 +35,32 @@ fun StartBlocker.messageRes(): Int = when (this) {
 fun InterventionMessage.messageRes(): Int = when (this) {
     InterventionMessage.WRITE_REJECTED -> R.string.intervention_write_rejected
     InterventionMessage.START_FAILED -> R.string.intervention_start_failed
+    InterventionMessage.COMPLETED -> R.string.complete_done
+    InterventionMessage.COMPLETE_REJECTED -> R.string.complete_rejected
+}
+
+@StringRes
+fun EvidenceMessage.messageRes(): Int = when (this) {
+    EvidenceMessage.CAPTURE_FAILED -> R.string.evidence_capture_failed
+    EvidenceMessage.CAMERA_UNAVAILABLE -> R.string.evidence_camera_unavailable
+    EvidenceMessage.SIGNATURE_TOO_SHORT -> R.string.signature_too_short
+}
+
+@StringRes
+fun ClosureBlocker.messageRes(): Int = when (this) {
+    ClosureBlocker.NOT_IN_PROGRESS -> R.string.complete_blocker_not_in_progress
+    ClosureBlocker.READINGS_INVALID -> R.string.complete_blocker_readings
+    ClosureBlocker.MISSING_BEFORE_PHOTO -> R.string.complete_blocker_before
+    ClosureBlocker.MISSING_AFTER_PHOTO -> R.string.complete_blocker_after
+    ClosureBlocker.MISSING_SIGNATURE -> R.string.complete_blocker_signature
+}
+
+/** Erro de envio de uma foto ou da assinatura. */
+@StringRes
+fun DataError?.uploadErrorRes(): Int = when (this) {
+    DataError.PERMISSION_DENIED -> R.string.evidence_error_permission
+    DataError.UNAVAILABLE -> R.string.evidence_error_offline
+    else -> R.string.evidence_error_unknown
 }
 
 @StringRes

@@ -3,6 +3,8 @@ package pt.guimagua.interna.ui.intervention
 import pt.guimagua.interna.domain.consumables.ConsumableUsageRules
 import pt.guimagua.interna.domain.consumables.DraftItem
 import pt.guimagua.interna.domain.consumables.DraftTotals
+import pt.guimagua.interna.domain.intervention.ClosureBlocker
+import pt.guimagua.interna.domain.intervention.ClosureRules
 import pt.guimagua.interna.domain.intervention.InterventionDetails
 import pt.guimagua.interna.domain.intervention.InterventionRules
 import pt.guimagua.interna.domain.intervention.ReadingError
@@ -30,7 +32,7 @@ data class ConsumablesSheetState(
 }
 
 /** Mensagens de uma só vez (snackbar). */
-enum class InterventionMessage { WRITE_REJECTED, START_FAILED }
+enum class InterventionMessage { WRITE_REJECTED, START_FAILED, COMPLETED, COMPLETE_REJECTED }
 
 data class InterventionUiState(
     val isLoading: Boolean = true,
@@ -51,6 +53,9 @@ data class InterventionUiState(
     val catalog: Map<String, Consumable> = emptyMap(),
     val catalogFailure: DataError? = null,
     val consumablesSheet: ConsumablesSheetState? = null,
+    /** O técnico já tocou em "Concluir": passa a mostrar o que falta e os campos obrigatórios vazios. */
+    val closureAttempted: Boolean = false,
+    val confirmingCompletion: Boolean = false,
     val message: InterventionMessage? = null,
 ) {
     val status: AppointmentStatus? get() = details?.appointment?.status
@@ -70,7 +75,14 @@ data class InterventionUiState(
     val suggestions: List<DraftItem>
         get() = ConsumableUsageRules.suggestions(details?.service?.baseConsumables.orEmpty(), catalog)
 
-    fun readingError(kind: ReadingKind): ReadingError? = ReadingRules.validate(kind, readings.valueOf(kind))
+    fun readingError(kind: ReadingKind): ReadingError? =
+        ReadingRules.validate(kind, readings.valueOf(kind), requireValue = closureAttempted)
+
+    /** O que falta para concluir; o cliente presente vem do bloco da assinatura. */
+    fun closureBlockers(clientPresent: Boolean): List<ClosureBlocker> {
+        val appointment = details?.appointment ?: return listOf(ClosureBlocker.NOT_IN_PROGRESS)
+        return ClosureRules.blockers(status, readings, appointment.photoPaths, clientPresent, appointment.signaturePath)
+    }
 
     fun isOutsideIdeal(kind: ReadingKind): Boolean = ReadingRules.isOutsideIdeal(kind, readings.valueOf(kind), thresholds)
 }

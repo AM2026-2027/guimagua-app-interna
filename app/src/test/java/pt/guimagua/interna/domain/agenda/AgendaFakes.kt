@@ -30,6 +30,8 @@ class FakeAppointmentRepository : AppointmentRepository {
     val checklistWrites = mutableListOf<Triple<String, String, Boolean>>()
     val notesWrites = mutableListOf<Pair<String, String>>()
     val consumablesWrites = mutableListOf<Pair<String, List<ConsumableUsage>>>()
+    val photoPathWrites = mutableListOf<Triple<String, String, Boolean>>()
+    val signatureWrites = mutableListOf<Pair<String, String>>()
 
     override fun observeStaffAppointments(staffId: String, start: Instant, endExclusive: Instant): Flow<DayAppointments> {
         lastQuery = Triple(staffId, start, endExclusive)
@@ -57,6 +59,18 @@ class FakeAppointmentRepository : AppointmentRepository {
 
     override fun setConsumablesUsed(id: String, items: List<ConsumableUsage>) {
         consumablesWrites += id to items
+    }
+
+    override fun addPhotoPath(id: String, path: String) {
+        photoPathWrites += Triple(id, path, true)
+    }
+
+    override fun removePhotoPath(id: String, path: String) {
+        photoPathWrites += Triple(id, path, false)
+    }
+
+    override fun setSignaturePath(id: String, path: String) {
+        signatureWrites += id to path
     }
 
     override fun writeFailures(): Flow<DataError> = emptyFlow()
