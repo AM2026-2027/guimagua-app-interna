@@ -1,5 +1,11 @@
 package pt.guimagua.interna.ui.intervention
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,12 +50,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pt.guimagua.interna.R
 import pt.guimagua.interna.core.time.LisbonTime
 import pt.guimagua.interna.domain.intervention.InterventionDetails
 import pt.guimagua.interna.domain.intervention.InterventionRules
+import pt.guimagua.interna.domain.intervention.PhotoKind
 import pt.guimagua.interna.domain.intervention.ReadingKind
 import pt.guimagua.interna.domain.intervention.ReadingsInput
 import pt.guimagua.interna.domain.model.Appointment
@@ -70,11 +79,45 @@ import java.time.Instant
 fun InterventionRoute(
     onBack: () -> Unit,
     viewModel: InterventionViewModel = hiltViewModel(),
+    evidenceViewModel: EvidenceViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val evidence by evidenceViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Câmara do sistema (card #111): não precisa da permissão CAMERA.
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        evidenceViewModel.onCaptureResult(saved)
+    }
+    val launchCamera: (PhotoKind) -> Unit = { kind ->
+        evidenceViewModel.onCaptureRequested(kind)?.let { uri ->
+            try {
+                cameraLauncher.launch(uri.toUri())
+            } catch (_: ActivityNotFoundException) {
+                evidenceViewModel.onCameraUnavailable()
+            }
+        }
+    }
+    // A localização (carimbo GPS) é pedida uma vez, antes da primeira foto; recusar não impede tirar fotos.
+    var locationAsked by rememberSaveable { mutableStateOf(false) }
+    var kindAfterPermission by rememberSaveable { mutableStateOf<PhotoKind?>(null) }
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        kindAfterPermission?.let(launchCamera)
+        kindAfterPermission = null
+    }
+    val onTakePhoto: (PhotoKind) -> Unit = { kind ->
+        if (locationAsked || context.hasLocationPermission()) {
+            launchCamera(kind)
+        } else {
+            locationAsked = true
+            kindAfterPermission = kind
+            locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
+
     InterventionScreen(
         uiState = uiState,
+        evidence = evidence,
         actions = InterventionActions(
             onBack = onBack,
             onStart = viewModel::onStart,
@@ -94,9 +137,29 @@ fun InterventionRoute(
             onCall = { context.dialPhone(it) },
             onOpenMaps = { context.openInMaps(it) },
             onMessageShown = viewModel::onMessageShown,
+            onCompleteRequested = { viewModel.onCompleteRequested(evidence.clientPresent) },
+            onConfirmCompletion = { viewModel.onConfirmCompletion(evidence.clientPresent) },
+            onDismissCompletion = viewModel::onDismissCompletion,
+            evidence = EvidenceActions(
+                onTakePhoto = onTakePhoto,
+                onRetry = evidenceViewModel::onRetry,
+                onRemoveExtra = evidenceViewModel::onRemoveExtra,
+                onClientPresentChange = evidenceViewModel::onClientPresentChange,
+                onStrokeStart = evidenceViewModel::onStrokeStart,
+                onStrokeMove = evidenceViewModel::onStrokeMove,
+                onPadSizeChanged = evidenceViewModel::onPadSizeChanged,
+                onClearSignature = evidenceViewModel::onClearSignature,
+                onConfirmSignature = evidenceViewModel::onConfirmSignature,
+                onResign = evidenceViewModel::onResign,
+                onMessageShown = evidenceViewModel::onMessageShown,
+            ),
         ),
     )
 }
+
+private fun Context.hasLocationPermission(): Boolean =
+    listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
 
 /** Ações do ecrã, agrupadas para o Composable não ter uma lista enorme de parâmetros. */
 data class InterventionActions(
@@ -111,14 +174,22 @@ data class InterventionActions(
     val onCall: (String) -> Unit = {},
     val onOpenMaps: (String) -> Unit = {},
     val onMessageShown: () -> Unit = {},
+    val onCompleteRequested: () -> Unit = {},
+    val onConfirmCompletion: () -> Unit = {},
+    val onDismissCompletion: () -> Unit = {},
+    val evidence: EvidenceActions = EvidenceActions(),
 )
 
-/** Execução do serviço (card #99, RF-TEC01/RF-TEC02): check-in, checklist, leituras e notas. */
+/**
+ * Execução do serviço (cards #99, #100 e #101): check-in, checklist, leituras, consumíveis, notas,
+ * fotografias, assinatura e conclusão.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InterventionScreen(
     uiState: InterventionUiState,
     actions: InterventionActions,
+    evidence: EvidenceUiState = EvidenceUiState(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val message = uiState.message?.let { stringResource(it.messageRes()) }
@@ -126,6 +197,13 @@ fun InterventionScreen(
         if (message != null) {
             snackbarHostState.showSnackbar(message)
             actions.onMessageShown()
+        }
+    }
+    val evidenceMessage = evidence.message?.let { stringResource(it.messageRes()) }
+    LaunchedEffect(evidenceMessage) {
+        if (evidenceMessage != null) {
+            snackbarHostState.showSnackbar(evidenceMessage)
+            actions.evidence.onMessageShown()
         }
     }
 
@@ -152,7 +230,7 @@ fun InterventionScreen(
                 stringResource((uiState.failure ?: DataError.UNKNOWN).interventionMessageRes()),
                 Modifier.padding(innerPadding),
             )
-            else -> InterventionContent(uiState, details, actions, Modifier.padding(innerPadding))
+            else -> InterventionContent(uiState, evidence, details, actions, Modifier.padding(innerPadding))
         }
     }
 }
@@ -160,6 +238,7 @@ fun InterventionScreen(
 @Composable
 private fun InterventionContent(
     uiState: InterventionUiState,
+    evidence: EvidenceUiState,
     details: InterventionDetails,
     actions: InterventionActions,
     modifier: Modifier = Modifier,
@@ -168,6 +247,8 @@ private fun InterventionContent(
     var readingsExpanded by rememberSaveable { mutableStateOf(true) }
     var notesExpanded by rememberSaveable { mutableStateOf(true) }
     var consumablesExpanded by rememberSaveable { mutableStateOf(true) }
+    var evidenceExpanded by rememberSaveable { mutableStateOf(true) }
+    var signatureExpanded by rememberSaveable { mutableStateOf(true) }
 
     Column(
         modifier = modifier
@@ -208,6 +289,32 @@ private fun InterventionContent(
             onToggleExpanded = { notesExpanded = !notesExpanded },
             onNotesChange = actions.onNotesChange,
         )
+        // Fotografias, assinatura e conclusão (card #101): só a partir do check-in.
+        if (uiState.status == AppointmentStatus.IN_PROGRESS || uiState.status == AppointmentStatus.COMPLETED) {
+            EvidenceSection(
+                evidence = evidence,
+                actions = actions.evidence,
+                expanded = evidenceExpanded,
+                onToggleExpanded = { evidenceExpanded = !evidenceExpanded },
+            )
+            SignatureSection(
+                evidence = evidence,
+                actions = actions.evidence,
+                expanded = signatureExpanded,
+                onToggleExpanded = { signatureExpanded = !signatureExpanded },
+            )
+        }
+        if (uiState.status == AppointmentStatus.IN_PROGRESS) {
+            CompleteSection(
+                blockers = uiState.closureBlockers(evidence.clientPresent),
+                showBlockers = uiState.closureAttempted,
+                onComplete = actions.onCompleteRequested,
+            )
+        }
+    }
+
+    if (uiState.confirmingCompletion) {
+        CompleteDialog(uiState = uiState, onConfirm = actions.onConfirmCompletion, onDismiss = actions.onDismissCompletion)
     }
 
     uiState.consumablesSheet?.let { sheet ->

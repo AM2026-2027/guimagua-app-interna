@@ -124,6 +124,25 @@ class FirestoreAppointmentRepository @Inject constructor(
         ).reportFailures()
     }
 
+    // arrayUnion não repete caminhos: substituir a foto "Antes" (mesmo caminho) não cria um segundo elemento.
+    override fun addPhotoPath(id: String, path: String) {
+        appointments.document(id).update(
+            mapOf(PHOTO_PATHS to FieldValue.arrayUnion(path), UPDATED_AT to FieldValue.serverTimestamp()),
+        ).reportFailures()
+    }
+
+    override fun removePhotoPath(id: String, path: String) {
+        appointments.document(id).update(
+            mapOf(PHOTO_PATHS to FieldValue.arrayRemove(path), UPDATED_AT to FieldValue.serverTimestamp()),
+        ).reportFailures()
+    }
+
+    override fun setSignaturePath(id: String, path: String) {
+        appointments.document(id).update(
+            mapOf(SIGNATURE_PATH to path, UPDATED_AT to FieldValue.serverTimestamp()),
+        ).reportFailures()
+    }
+
     override fun writeFailures(): Flow<DataError> = failures.asSharedFlow()
 
     /** Não espera pela rede (RNF-TEC01); só avisa quando o servidor recusa a escrita. */
@@ -141,6 +160,8 @@ class FirestoreAppointmentRepository @Inject constructor(
         const val CONSUMABLES_USED = "consumables_used"
         const val CONSUMABLE_ID = "consumable_id"
         const val QUANTITY_USED = "quantity_used"
+        const val PHOTO_PATHS = "photo_paths"
+        const val SIGNATURE_PATH = "signature_path"
         const val UPDATED_AT = "updated_at"
 
         /** Um dia de trabalho (08:00–19:00) nunca chega perto disto; é só um limite de segurança. */

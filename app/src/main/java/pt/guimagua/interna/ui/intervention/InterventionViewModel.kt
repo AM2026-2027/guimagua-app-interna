@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pt.guimagua.interna.core.time.LisbonTime
 import pt.guimagua.interna.domain.consumables.ConsumableUsageRules
+import pt.guimagua.interna.domain.intervention.CompleteInterventionUseCase
+import pt.guimagua.interna.domain.intervention.CompleteResult
 import pt.guimagua.interna.domain.intervention.InterventionDetails
 import pt.guimagua.interna.domain.intervention.InterventionRules
 import pt.guimagua.interna.domain.intervention.ObserveInterventionUseCase
@@ -24,6 +26,7 @@ import pt.guimagua.interna.domain.intervention.StartInterventionUseCase
 import pt.guimagua.interna.domain.intervention.StartResult
 import pt.guimagua.interna.domain.model.toDataError
 import pt.guimagua.interna.domain.repository.AppointmentRepository
+import pt.guimagua.interna.domain.repository.ClosureRepository
 import pt.guimagua.interna.domain.repository.ConsumableRepository
 import pt.guimagua.interna.domain.repository.PoolReadingRepository
 import pt.guimagua.interna.domain.repository.SettingsRepository
@@ -39,6 +42,8 @@ class InterventionViewModel @Inject constructor(
     private val poolReadingRepository: PoolReadingRepository,
     private val settingsRepository: SettingsRepository,
     private val consumableRepository: ConsumableRepository,
+    private val completeIntervention: CompleteInterventionUseCase,
+    closureRepository: ClosureRepository,
 ) : ViewModel() {
 
     private val appointmentId: String = checkNotNull(savedStateHandle[Routes.INTERVENTION_ID_ARG])
@@ -75,6 +80,11 @@ class InterventionViewModel @Inject constructor(
                 _uiState.update { it.copy(message = InterventionMessage.WRITE_REJECTED) }
             }
         }
+        viewModelScope.launch {
+            closureRepository.writeFailures().collect {
+                _uiState.update { it.copy(message = InterventionMessage.COMPLETE_REJECTED) }
+            }
+        }
     }
 
     private fun onDetails(details: InterventionDetails?) {
@@ -97,7 +107,10 @@ class InterventionViewModel @Inject constructor(
             )
         }
         notesInitialized = true
-        loadMissingConsumables(appointment.consumablesUsed.map { it.consumableId })
+        // Também os previstos no serviço: o fecho só repõe o stock projetado dos artigos conhecidos.
+        loadMissingConsumables(
+            appointment.consumablesUsed.map { it.consumableId } + details.service?.baseConsumables.orEmpty().map { it.consumableId },
+        )
         if (!lastReadingRequested && appointment.poolId.isNotBlank()) {
             lastReadingRequested = true
             viewModelScope.launch {
@@ -214,6 +227,37 @@ class InterventionViewModel @Inject constructor(
             consumableRepository.getByIds(missing).getOrNull()?.let { found ->
                 _uiState.update { it.copy(catalog = it.catalog + found.associateBy { c -> c.id }) }
             }
+        }
+    }
+
+    // --- Fecho da intervenção (card #101) ---
+
+    fun onCompleteRequested(clientPresent: Boolean) {
+        val state = _uiState.value
+        if (state.details == null) return
+        val blockers = state.closureBlockers(clientPresent)
+        _uiState.update { it.copy(closureAttempted = true, confirmingCompletion = blockers.isEmpty()) }
+    }
+
+    fun onDismissCompletion() {
+        _uiState.update { it.copy(confirmingCompletion = false) }
+    }
+
+    fun onConfirmCompletion(clientPresent: Boolean) {
+        val state = _uiState.value
+        val details = state.details ?: return
+        val result = completeIntervention(details, state.readings, state.notes, clientPresent, state.catalog)
+        if (result is CompleteResult.Completed) {
+            // As notas vão no fecho; não é preciso a gravação pendente.
+            notesJob?.cancel()
+            pendingNotes = null
+        }
+        _uiState.update {
+            it.copy(
+                confirmingCompletion = false,
+                closureAttempted = result !is CompleteResult.Completed,
+                message = if (result is CompleteResult.Completed) InterventionMessage.COMPLETED else it.message,
+            )
         }
     }
 
