@@ -1,3 +1,16 @@
 <resources>
-    <string name="app_name">Guimágua Equipa</string>
+    <string name="app_name">Guimágua</string>
+
+    <!-- Autenticação -->
+    <string name="login_placeholder">App da equipa técnica e comercial. O início de sessão com nome de utilizador está em preparação.</string>
+    <string name="change_password_title">Nova palavra-passe</string>
+    <string name="change_password_placeholder">No primeiro acesso vai ser pedida uma palavra-passe nova. Este ecrã está em preparação.</string>
+
+    <!-- Início -->
+    <string name="tab_today">Serviços do dia</string>
+    <string name="tab_surveys">Vistorias</string>
+    <string name="tab_profile">Perfil</string>
+    <string name="today_placeholder">Aqui vão aparecer os serviços atribuídos para hoje.</string>
+    <string name="surveys_placeholder">Aqui vão aparecer as visitas de vistoria agendadas.</string>
+    <string name="profile_placeholder">Aqui vão aparecer os dados da conta e a opção de terminar sessão.</string>
 </resources>
