@@ -51,6 +51,7 @@ import java.util.Locale
 
 @Composable
 fun AgendaRoute(
+    onOpenIntervention: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AgendaViewModel = hiltViewModel(),
 ) {
@@ -62,6 +63,7 @@ fun AgendaRoute(
         onRetry = viewModel::onRetry,
         onOpenMaps = { address -> context.openInMaps(address) },
         onCall = { phone -> context.dialPhone(phone) },
+        onOpenIntervention = onOpenIntervention,
         modifier = modifier,
     )
 }
@@ -74,6 +76,7 @@ fun AgendaScreen(
     onRetry: () -> Unit,
     onOpenMaps: (String) -> Unit,
     onCall: (String) -> Unit,
+    onOpenIntervention: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -123,7 +126,7 @@ fun AgendaScreen(
                     }
                 } else {
                     items(agenda.visits, key = { it.appointmentId }) { visit ->
-                        VisitCard(visit = visit, onOpenMaps = onOpenMaps, onCall = onCall)
+                        VisitCard(visit = visit, onOpenMaps = onOpenMaps, onCall = onCall, onOpenIntervention = onOpenIntervention)
                     }
                 }
             }
@@ -264,6 +267,7 @@ private fun AgendaScreenPreview() {
             onRetry = {},
             onOpenMaps = {},
             onCall = {},
+            onOpenIntervention = {},
         )
     }
 }
@@ -283,6 +287,7 @@ private fun AgendaScreenEmptyPreview() {
             onRetry = {},
             onOpenMaps = {},
             onCall = {},
+            onOpenIntervention = {},
         )
     }
 }
