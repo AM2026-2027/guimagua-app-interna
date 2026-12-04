@@ -66,6 +66,9 @@ jobs:
             echo "Secret GOOGLE_SERVICES_JSON em falta: a usar um google-services.json fictício."
           fi
 
+      - name: Fronteiras de camadas
+        run: bash scripts/check-layers.sh
+
       - name: Lint
         run: ./gradlew lint --stacktrace
 

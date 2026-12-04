@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- D-03: usadas no ícone da app e na janela antes do Compose arrancar. -->
+    <color name="guimagua_primary">#0B4F6C</color>
+    <color name="guimagua_background">#F4F7F9</color>
+</resources>
