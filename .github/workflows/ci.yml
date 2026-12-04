@@ -1,0 +1,84 @@
+name: CI
+
+# Corre o lint e o build em cada PR para main, grupo-a e grupo-b (e em pushes para esses branches).
+# O nome do job (lint-build) é o check exigido pelas rulesets do repositório.
+on:
+  pull_request:
+    branches: [main, grupo-a, grupo-b, Grupo-A, Grupo-B]
+  push:
+    branches: [main, grupo-a, grupo-b, Grupo-A, Grupo-B]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_PACKAGE: pt.guimagua.interna
+
+jobs:
+  lint-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # O google-services.json não está no Git. Vem do secret GOOGLE_SERVICES_JSON;
+      # sem o secret, usa um ficheiro fictício que só serve para compilar.
+      - name: Preparar google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "google-services.json escrito a partir do secret."
+          else
+            cat > app/google-services.json <<JSON
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "guimagua-ci",
+              "storage_bucket": "guimagua-ci.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": { "package_name": "$APP_PACKAGE" }
+                },
+                "oauth_client": [],
+                "api_key": [{ "current_key": "ci-placeholder-key" }],
+                "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+            echo "Secret GOOGLE_SERVICES_JSON em falta: a usar um google-services.json fictício."
+          fi
+
+      - name: Lint
+        run: ./gradlew lint --stacktrace
+
+      - name: Testes unitários
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build
+        run: ./gradlew assembleDebug
+
+      - name: Guardar relatório de lint
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-*.html
+          if-no-files-found: ignore
