@@ -15,6 +15,13 @@ hiltNavigationCompose = "1.3.0"
 navigationCompose = "2.10.2"
 coroutinesPlayServices = "1.9.0"  # a que já tinhas
 desugarJdkLibs = "2.1.5"
+firebaseBom = "35.1.0"            # Firestore 27.1.0, Auth 25.0.0, Storage 23.0.0 (minSdk 24)
+hilt = "2.59.2"                   # primeira linha com suporte ao AGP 9 estabilizado
+ksp = "2.3.12"                    # KSP já não depende da versão do Kotlin
+hiltNavigationCompose = "1.3.0"
+navigationCompose = "2.10.2"
+coroutinesPlayServices = "1.9.0"  # a que já tinhas
+desugarJdkLibs = "2.1.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

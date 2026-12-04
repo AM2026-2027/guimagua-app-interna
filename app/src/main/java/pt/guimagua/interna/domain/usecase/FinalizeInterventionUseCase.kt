@@ -21,7 +21,7 @@ class FinalizeInterventionUseCase @Inject constructor(
     suspend operator fun invoke(role: UserRole, command: CompleteInterventionCommand): Result<Unit> {
         val appointment = appointments.getAppointment(command.appointmentId)
             ?: return Result.failure(NotFoundException("Visita não encontrada."))
-        if (appointment.assignedUserId != command.userId) {
+        if (appointment.techId != command.userId) {
             return Result.failure(BusinessRuleException("Esta visita não lhe está atribuída."))
         }
         val service = services.getService(appointment.serviceId)
@@ -29,7 +29,6 @@ class FinalizeInterventionUseCase @Inject constructor(
 
         val evidence = CompletionRules.Evidence(
             interventionFinalized = command.readings.isNotEmpty() &&
-                command.checklistResults.isNotEmpty() &&
                 command.checklistResults.values.all { it }
         )
 

@@ -21,7 +21,7 @@ class CloseAsClientDeclinedUseCase @Inject constructor(
     suspend operator fun invoke(role: UserRole, command: DeclineCommand): Result<Unit> {
         val appointment = appointments.getAppointment(command.appointmentId)
             ?: return Result.failure(NotFoundException("Visita não encontrada."))
-        if (appointment.assignedUserId != command.userId) {
+        if (appointment.techId != command.userId) {
             return Result.failure(BusinessRuleException("Esta visita não lhe está atribuída."))
         }
         val service = services.getService(appointment.serviceId)

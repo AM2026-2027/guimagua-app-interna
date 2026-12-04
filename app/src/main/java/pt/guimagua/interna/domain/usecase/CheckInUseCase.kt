@@ -14,7 +14,7 @@ class CheckInUseCase @Inject constructor(
         val appointment = appointments.getAppointment(appointmentId)
             ?: return Result.failure(NotFoundException("Visita não encontrada."))
 
-        if (appointment.assignedUserId != userId) {
+        if (appointment.techId != userId) {
             return Result.failure(BusinessRuleException("Esta visita não lhe está atribuída."))
         }
         if (appointment.status != AppointmentStatus.SCHEDULED) {

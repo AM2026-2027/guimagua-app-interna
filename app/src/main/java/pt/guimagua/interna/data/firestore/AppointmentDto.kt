@@ -22,7 +22,7 @@ data class AppointmentDto(
     var poolId: String = "",
 
     @get:PropertyName("tech_id") @set:PropertyName("tech_id")
-    var assignedUserId: String = "",
+    var techId: String = "",
 
     @get:PropertyName("service_id") @set:PropertyName("service_id")
     var serviceId: String = "",
@@ -149,7 +149,7 @@ internal fun AppointmentDto.toDomain(): Appointment? {
     return Appointment(
         id = id,
         poolId = poolId,
-        assignedUserId = assignedUserId,
+        techId = techId,
         serviceId = serviceId,
         clientId = clientId,
         clientName = clientName,

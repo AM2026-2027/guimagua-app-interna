@@ -20,6 +20,7 @@ data class BudgetDto(
     var poolId: String = "",
 
     var items: List<BudgetItemDto> = emptyList(),
+    var total: Double = 0.0,
     var status: String = "",
 
     @get:PropertyName("pdf_path") @set:PropertyName("pdf_path")

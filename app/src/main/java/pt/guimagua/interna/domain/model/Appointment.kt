@@ -26,12 +26,12 @@ enum class AppointmentOutcome(val value: String) {
 
 /**
  * Visita agendada pelo backoffice. Modelo de domínio puro (sem Firebase).
- * assignedUserId é o utilizador atribuído, técnico ou comercial.
+ * techId é o utilizador atribuído, técnico ou comercial.
  */
 data class Appointment(
     val id: String,
     val poolId: String,
-    val assignedUserId: String,
+    val techId: String,
     val serviceId: String,
     val clientId: String,
     val clientName: String?,
