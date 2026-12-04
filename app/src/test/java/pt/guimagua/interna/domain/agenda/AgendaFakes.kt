@@ -7,6 +7,7 @@ import pt.guimagua.interna.domain.model.AgendaVisit
 import pt.guimagua.interna.domain.model.Appointment
 import pt.guimagua.interna.domain.model.AppointmentStatus
 import pt.guimagua.interna.domain.model.Client
+import pt.guimagua.interna.domain.model.ConsumableUsage
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.model.DataException
 import pt.guimagua.interna.domain.model.Pool
@@ -28,6 +29,7 @@ class FakeAppointmentRepository : AppointmentRepository {
     val started = mutableListOf<String>()
     val checklistWrites = mutableListOf<Triple<String, String, Boolean>>()
     val notesWrites = mutableListOf<Pair<String, String>>()
+    val consumablesWrites = mutableListOf<Pair<String, List<ConsumableUsage>>>()
 
     override fun observeStaffAppointments(staffId: String, start: Instant, endExclusive: Instant): Flow<DayAppointments> {
         lastQuery = Triple(staffId, start, endExclusive)
@@ -51,6 +53,10 @@ class FakeAppointmentRepository : AppointmentRepository {
 
     override fun updateTechNotes(id: String, notes: String) {
         notesWrites += id to notes
+    }
+
+    override fun setConsumablesUsed(id: String, items: List<ConsumableUsage>) {
+        consumablesWrites += id to items
     }
 
     override fun writeFailures(): Flow<DataError> = emptyFlow()

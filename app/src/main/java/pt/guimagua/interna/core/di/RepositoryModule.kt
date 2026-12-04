@@ -6,12 +6,14 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import pt.guimagua.interna.data.repository.FirestoreAppointmentRepository
 import pt.guimagua.interna.data.repository.FirestoreClientRepository
+import pt.guimagua.interna.data.repository.FirestoreConsumableRepository
 import pt.guimagua.interna.data.repository.FirestorePoolReadingRepository
 import pt.guimagua.interna.data.repository.FirestorePoolRepository
 import pt.guimagua.interna.data.repository.FirestoreServiceRepository
 import pt.guimagua.interna.data.repository.FirestoreSettingsRepository
 import pt.guimagua.interna.domain.repository.AppointmentRepository
 import pt.guimagua.interna.domain.repository.ClientRepository
+import pt.guimagua.interna.domain.repository.ConsumableRepository
 import pt.guimagua.interna.domain.repository.PoolReadingRepository
 import pt.guimagua.interna.domain.repository.PoolRepository
 import pt.guimagua.interna.domain.repository.ServiceRepository
@@ -39,4 +41,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindSettingsRepository(impl: FirestoreSettingsRepository): SettingsRepository
+
+    @Binds
+    abstract fun bindConsumableRepository(impl: FirestoreConsumableRepository): ConsumableRepository
 }

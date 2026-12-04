@@ -1,5 +1,8 @@
 package pt.guimagua.interna.ui.intervention
 
+import pt.guimagua.interna.domain.consumables.ConsumableUsageRules
+import pt.guimagua.interna.domain.consumables.DraftItem
+import pt.guimagua.interna.domain.consumables.DraftTotals
 import pt.guimagua.interna.domain.intervention.InterventionDetails
 import pt.guimagua.interna.domain.intervention.InterventionRules
 import pt.guimagua.interna.domain.intervention.ReadingError
@@ -9,8 +12,22 @@ import pt.guimagua.interna.domain.intervention.ReadingsInput
 import pt.guimagua.interna.domain.intervention.StartBlocker
 import pt.guimagua.interna.domain.model.AlertThresholds
 import pt.guimagua.interna.domain.model.AppointmentStatus
+import pt.guimagua.interna.domain.model.Consumable
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.model.PoolReading
+
+/** Produto registado, pronto a mostrar (o artigo pode ser `null` se não foi possível lê-lo). */
+data class UsedLine(val consumableId: String, val consumable: Consumable?, val quantity: Int)
+
+/** Rascunho do painel "Registar consumo" (card #100). */
+data class ConsumablesSheetState(
+    val items: List<DraftItem>,
+    val query: String = "",
+    /** Produto cuja quantidade parou no stock em armazém (mostra o aviso). */
+    val stockLimitFor: String? = null,
+) {
+    val totals: DraftTotals get() = ConsumableUsageRules.totals(items)
+}
 
 /** Mensagens de uma só vez (snackbar). */
 enum class InterventionMessage { WRITE_REJECTED, START_FAILED }
@@ -30,11 +47,28 @@ data class InterventionUiState(
     val lastReading: PoolReading? = null,
     val thresholds: AlertThresholds? = null,
     val notes: String = "",
+    /** Artigos conhecidos: os ativos do catálogo e os já registados nesta visita. */
+    val catalog: Map<String, Consumable> = emptyMap(),
+    val catalogFailure: DataError? = null,
+    val consumablesSheet: ConsumablesSheetState? = null,
     val message: InterventionMessage? = null,
 ) {
     val status: AppointmentStatus? get() = details?.appointment?.status
     val isEditable: Boolean get() = InterventionRules.isEditable(status)
     val canStart: Boolean get() = status == AppointmentStatus.SCHEDULED && isToday && !isStarting
+
+    /** Produtos já guardados no agendamento. */
+    val usedLines: List<UsedLine>
+        get() = ConsumableUsageRules.fromUsage(details?.appointment?.consumablesUsed.orEmpty())
+            .map { UsedLine(it.consumableId, catalog[it.consumableId], it.quantity) }
+
+    /** Resultados da pesquisa no painel. */
+    val searchResults: List<Consumable>
+        get() = consumablesSheet?.let { ConsumableUsageRules.search(catalog.values, it.query) }.orEmpty()
+
+    /** "Adicionar rápido": produtos previstos para o serviço. */
+    val suggestions: List<DraftItem>
+        get() = ConsumableUsageRules.suggestions(details?.service?.baseConsumables.orEmpty(), catalog)
 
     fun readingError(kind: ReadingKind): ReadingError? = ReadingRules.validate(kind, readings.valueOf(kind))
 

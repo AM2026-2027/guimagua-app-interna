@@ -82,6 +82,15 @@ fun InterventionRoute(
             onReadingChange = viewModel::onReadingChange,
             onPhStep = viewModel::onPhStep,
             onNotesChange = viewModel::onNotesChange,
+            onOpenConsumables = viewModel::onOpenConsumables,
+            consumables = ConsumablesSheetActions(
+                onQueryChange = viewModel::onConsumablesQueryChange,
+                onAdd = viewModel::onAddConsumable,
+                onChange = viewModel::onChangeConsumable,
+                onRemove = viewModel::onRemoveConsumable,
+                onDismiss = viewModel::onDismissConsumables,
+                onSave = viewModel::onSaveConsumables,
+            ),
             onCall = { context.dialPhone(it) },
             onOpenMaps = { context.openInMaps(it) },
             onMessageShown = viewModel::onMessageShown,
@@ -97,6 +106,8 @@ data class InterventionActions(
     val onReadingChange: (ReadingKind, String) -> Unit = { _, _ -> },
     val onPhStep: (Int) -> Unit = {},
     val onNotesChange: (String) -> Unit = {},
+    val onOpenConsumables: () -> Unit = {},
+    val consumables: ConsumablesSheetActions = ConsumablesSheetActions(),
     val onCall: (String) -> Unit = {},
     val onOpenMaps: (String) -> Unit = {},
     val onMessageShown: () -> Unit = {},
@@ -156,6 +167,7 @@ private fun InterventionContent(
     var checklistExpanded by rememberSaveable { mutableStateOf(true) }
     var readingsExpanded by rememberSaveable { mutableStateOf(true) }
     var notesExpanded by rememberSaveable { mutableStateOf(true) }
+    var consumablesExpanded by rememberSaveable { mutableStateOf(true) }
 
     Column(
         modifier = modifier
@@ -182,12 +194,29 @@ private fun InterventionContent(
             onReadingChange = actions.onReadingChange,
             onPhStep = actions.onPhStep,
         )
+        ConsumablesSection(
+            lines = uiState.usedLines,
+            enabled = uiState.isEditable,
+            expanded = consumablesExpanded,
+            onToggleExpanded = { consumablesExpanded = !consumablesExpanded },
+            onOpen = actions.onOpenConsumables,
+        )
         NotesSection(
             notes = uiState.notes,
             enabled = uiState.isEditable,
             expanded = notesExpanded,
             onToggleExpanded = { notesExpanded = !notesExpanded },
             onNotesChange = actions.onNotesChange,
+        )
+    }
+
+    uiState.consumablesSheet?.let { sheet ->
+        ConsumablesSheet(
+            sheet = sheet,
+            catalog = uiState.catalog,
+            searchResults = uiState.searchResults,
+            suggestions = uiState.suggestions,
+            actions = actions.consumables,
         )
     }
 }

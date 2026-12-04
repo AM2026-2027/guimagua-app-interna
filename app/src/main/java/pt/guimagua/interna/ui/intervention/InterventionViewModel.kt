@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pt.guimagua.interna.core.time.LisbonTime
+import pt.guimagua.interna.domain.consumables.ConsumableUsageRules
 import pt.guimagua.interna.domain.intervention.InterventionDetails
 import pt.guimagua.interna.domain.intervention.InterventionRules
 import pt.guimagua.interna.domain.intervention.ObserveInterventionUseCase
@@ -23,6 +24,7 @@ import pt.guimagua.interna.domain.intervention.StartInterventionUseCase
 import pt.guimagua.interna.domain.intervention.StartResult
 import pt.guimagua.interna.domain.model.toDataError
 import pt.guimagua.interna.domain.repository.AppointmentRepository
+import pt.guimagua.interna.domain.repository.ConsumableRepository
 import pt.guimagua.interna.domain.repository.PoolReadingRepository
 import pt.guimagua.interna.domain.repository.SettingsRepository
 import pt.guimagua.interna.ui.navigation.Routes
@@ -36,6 +38,7 @@ class InterventionViewModel @Inject constructor(
     private val appointmentRepository: AppointmentRepository,
     private val poolReadingRepository: PoolReadingRepository,
     private val settingsRepository: SettingsRepository,
+    private val consumableRepository: ConsumableRepository,
 ) : ViewModel() {
 
     private val appointmentId: String = checkNotNull(savedStateHandle[Routes.INTERVENTION_ID_ARG])
@@ -49,6 +52,7 @@ class InterventionViewModel @Inject constructor(
     private var lastReadingRequested = false
     private var pendingNotes: String? = null
     private var notesJob: Job? = null
+    private val requestedConsumables = mutableSetOf<String>()
 
     init {
         viewModelScope.launch {
@@ -59,6 +63,12 @@ class InterventionViewModel @Inject constructor(
         viewModelScope.launch {
             val thresholds = settingsRepository.alertThresholds().getOrNull()
             _uiState.update { it.copy(thresholds = thresholds) }
+        }
+        viewModelScope.launch {
+            consumableRepository.activeCatalog().fold(
+                onSuccess = { list -> _uiState.update { it.copy(catalog = it.catalog + list.associateBy { c -> c.id }) } },
+                onFailure = { error -> _uiState.update { it.copy(catalogFailure = error.toDataError()) } },
+            )
         }
         viewModelScope.launch {
             appointmentRepository.writeFailures().collect {
@@ -87,6 +97,7 @@ class InterventionViewModel @Inject constructor(
             )
         }
         notesInitialized = true
+        loadMissingConsumables(appointment.consumablesUsed.map { it.consumableId })
         if (!lastReadingRequested && appointment.poolId.isNotBlank()) {
             lastReadingRequested = true
             viewModelScope.launch {
@@ -144,6 +155,68 @@ class InterventionViewModel @Inject constructor(
         }
     }
 
+    // --- Registo de consumo (card #100) ---
+
+    fun onOpenConsumables() {
+        val state = _uiState.value
+        if (!state.isEditable) return
+        val items = ConsumableUsageRules.fromUsage(state.details?.appointment?.consumablesUsed.orEmpty())
+        _uiState.update { it.copy(consumablesSheet = ConsumablesSheetState(items)) }
+    }
+
+    fun onConsumablesQueryChange(query: String) {
+        updateSheet { it.copy(query = query.take(MAX_QUERY_LENGTH)) }
+    }
+
+    fun onAddConsumable(consumableId: String, quantity: Int = 1) {
+        val max = ConsumableUsageRules.maxQuantity(_uiState.value.catalog[consumableId])
+        updateSheet { sheet ->
+            val change = ConsumableUsageRules.add(sheet.items, consumableId, quantity, max)
+            sheet.copy(items = change.items, stockLimitFor = consumableId.takeIf { change.hitStockLimit })
+        }
+    }
+
+    fun onChangeConsumable(consumableId: String, delta: Int) {
+        val max = ConsumableUsageRules.maxQuantity(_uiState.value.catalog[consumableId])
+        updateSheet { sheet ->
+            val change = ConsumableUsageRules.change(sheet.items, consumableId, delta, max)
+            sheet.copy(items = change.items, stockLimitFor = consumableId.takeIf { change.hitStockLimit })
+        }
+    }
+
+    fun onRemoveConsumable(consumableId: String) {
+        updateSheet { it.copy(items = ConsumableUsageRules.remove(it.items, consumableId), stockLimitFor = null) }
+    }
+
+    fun onDismissConsumables() {
+        _uiState.update { it.copy(consumablesSheet = null) }
+    }
+
+    fun onSaveConsumables() {
+        val state = _uiState.value
+        val sheet = state.consumablesSheet ?: return
+        if (state.isEditable) {
+            appointmentRepository.setConsumablesUsed(appointmentId, ConsumableUsageRules.toUsage(sheet.items))
+        }
+        _uiState.update { it.copy(consumablesSheet = null) }
+    }
+
+    private fun updateSheet(transform: (ConsumablesSheetState) -> ConsumablesSheetState) {
+        _uiState.update { state -> state.consumablesSheet?.let { state.copy(consumablesSheet = transform(it)) } ?: state }
+    }
+
+    /** Produtos já registados que não estão no catálogo de ativos (ex.: inativados entretanto). */
+    private fun loadMissingConsumables(ids: List<String>) {
+        val missing = ids.filter { it.isNotBlank() && it !in _uiState.value.catalog && it !in requestedConsumables }.toSet()
+        if (missing.isEmpty()) return
+        requestedConsumables += missing
+        viewModelScope.launch {
+            consumableRepository.getByIds(missing).getOrNull()?.let { found ->
+                _uiState.update { it.copy(catalog = it.catalog + found.associateBy { c -> c.id }) }
+            }
+        }
+    }
+
     fun onMessageShown() {
         _uiState.update { it.copy(message = null) }
     }
@@ -173,5 +246,6 @@ class InterventionViewModel @Inject constructor(
 
     private companion object {
         const val NOTES_DEBOUNCE_MS = 1_500L
+        const val MAX_QUERY_LENGTH = 60
     }
 }
