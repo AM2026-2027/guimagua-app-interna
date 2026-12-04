@@ -1,10 +1,47 @@
 <resources>
     <string name="app_name">Guimágua</string>
+    <string name="start_loading">A carregar…</string>
+    <string name="sign_out">Terminar sessão</string>
 
-    <!-- Autenticação -->
-    <string name="login_placeholder">App da equipa técnica e comercial. O início de sessão com nome de utilizador está em preparação.</string>
+    <!-- Início de sessão (D-16) -->
+    <string name="login_subtitle">Equipa técnica e comercial</string>
+    <string name="login_username_label">Nome de utilizador</string>
+    <string name="login_username_placeholder">primeiro.ultimo</string>
+    <string name="login_password_label">Palavra-passe</string>
+    <string name="login_submit">Entrar</string>
+    <string name="login_forgot_password">Esqueceu-se da palavra-passe? Peça ao administrador para a repor.</string>
+    <string name="password_show">Mostrar palavra-passe</string>
+    <string name="password_hide">Esconder palavra-passe</string>
+    <string name="error_username_required">Indique o nome de utilizador.</string>
+    <string name="error_username_contains_at">Use o nome de utilizador (ex.: bruno.castro), sem @ nem domínio.</string>
+    <string name="error_username_invalid">O nome de utilizador só tem letras minúsculas, números e pontos.</string>
+    <string name="error_password_required">Indique a palavra-passe.</string>
+
+    <!-- Palavra-passe nova (D-16) -->
     <string name="change_password_title">Nova palavra-passe</string>
-    <string name="change_password_placeholder">No primeiro acesso vai ser pedida uma palavra-passe nova. Este ecrã está em preparação.</string>
+    <string name="change_password_intro">Por segurança, escolha uma palavra-passe nova antes de continuar.</string>
+    <string name="change_password_rules">Mínimo de %1$d caracteres, com pelo menos uma letra e um número.</string>
+    <string name="change_password_new_label">Nova palavra-passe</string>
+    <string name="change_password_confirm_label">Confirmar palavra-passe</string>
+    <string name="change_password_submit">Guardar e continuar</string>
+    <string name="error_password_too_short">A palavra-passe tem de ter pelo menos %1$d caracteres.</string>
+    <string name="error_password_missing_letter">Inclua pelo menos uma letra.</string>
+    <string name="error_password_missing_digit">Inclua pelo menos um número.</string>
+    <string name="error_password_mismatch">As palavras-passe não coincidem.</string>
+
+    <!-- Motivos de recusa ou erro -->
+    <string name="failure_email_base_missing">Falta configurar a base de email da equipa (staffEmailBase no local.properties).</string>
+    <string name="failure_invalid_credentials">Nome de utilizador ou palavra-passe incorretos.</string>
+    <string name="failure_account_disabled">Esta conta foi desativada. Contacte o administrador.</string>
+    <string name="failure_network">Sem ligação à internet. Verifique a rede e tente de novo.</string>
+    <string name="failure_too_many_attempts">Demasiadas tentativas. Aguarde uns minutos e tente de novo.</string>
+    <string name="failure_permission_denied">Sem permissão para ler o perfil da conta. Contacte o administrador.</string>
+    <string name="failure_profile_not_found">Esta conta não tem perfil na Guimágua. Contacte o administrador.</string>
+    <string name="failure_inactive">Esta conta está inativa. Contacte o administrador.</string>
+    <string name="failure_role_not_allowed">Esta conta não tem acesso à App Guimágua (só técnicos e comerciais).</string>
+    <string name="failure_session_expired">Por segurança, inicie sessão de novo.</string>
+    <string name="failure_weak_password">A palavra-passe não cumpre as regras de segurança. Escolha outra.</string>
+    <string name="failure_unknown">Ocorreu um erro inesperado. Tente de novo.</string>
 
     <!-- Início -->
     <string name="tab_today">Serviços do dia</string>
@@ -12,5 +49,13 @@
     <string name="tab_profile">Perfil</string>
     <string name="today_placeholder">Aqui vão aparecer os serviços atribuídos para hoje.</string>
     <string name="surveys_placeholder">Aqui vão aparecer as visitas de vistoria agendadas.</string>
-    <string name="profile_placeholder">Aqui vão aparecer os dados da conta e a opção de terminar sessão.</string>
+
+    <!-- Perfil -->
+    <string name="profile_username">Nome de utilizador</string>
+    <string name="profile_role">Perfil</string>
+    <string name="role_technician">Técnico</string>
+    <string name="role_commercial">Comercial</string>
+    <string name="role_admin">Administrador</string>
+    <string name="role_client">Cliente</string>
+    <string name="role_unknown">Desconhecido</string>
 </resources>
