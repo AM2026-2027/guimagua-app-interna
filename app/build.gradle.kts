@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -7,6 +9,19 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
+
+// Base dos emails da equipa (D-16), igual ao VITE_STAFF_EMAIL_BASE do backoffice.
+// Vem do local.properties (`staffEmailBase=...`), que não vai para o Git, ou da propriedade Gradle `staffEmailBase`.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val staffEmailBase: String = (localProperties.getProperty("staffEmailBase")
+    ?: providers.gradleProperty("staffEmailBase").orNull
+    ?: "")
+    .trim()
+    .trim('"', '\'')
+    .trim()
 
 android {
     namespace = "pt.guimagua.interna"
@@ -21,6 +36,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+
+        buildConfigField("String", "STAFF_EMAIL_BASE", "\"$staffEmailBase\"")
     }
 
     buildTypes {
@@ -38,6 +55,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         // Permite usar classes do SDK Android (ex.: Timestamp do Firebase) nos testes unitários na JVM.

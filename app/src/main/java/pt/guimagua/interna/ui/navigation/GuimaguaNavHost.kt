@@ -8,22 +8,39 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import pt.guimagua.interna.domain.model.UserRole
-import pt.guimagua.interna.ui.auth.ChangePasswordScreen
-import pt.guimagua.interna.ui.auth.LoginScreen
+import pt.guimagua.interna.ui.auth.ChangePasswordRoute
+import pt.guimagua.interna.ui.auth.LoginRoute
+import pt.guimagua.interna.ui.auth.SessionDestination
+import pt.guimagua.interna.ui.auth.StartRoute
 import pt.guimagua.interna.ui.home.HomeScreen
+import pt.guimagua.interna.ui.profile.ProfileRoute
 
 /**
- * Grafo de navegação: login → (mudar palavra-passe, D-16) → início por perfil.
- * O módulo auth-rbac liga o login real a estas rotas.
+ * Grafo de navegação: arranque → login → (palavra-passe nova, D-16) → início por perfil (D-18).
+ * Cada mudança de sessão limpa o histórico, para o botão "voltar" não regressar ao login nem ao início.
  */
 @Composable
 fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = Routes.LOGIN) {
-        composable(Routes.LOGIN) {
-            LoginScreen()
+    val navigate: (SessionDestination) -> Unit = { destination -> navController.navigateClearingBackStack(destination) }
+
+    NavHost(navController = navController, startDestination = Routes.START) {
+        composable(Routes.START) {
+            StartRoute(onNavigate = navigate)
+        }
+        composable(
+            route = Routes.LOGIN,
+            arguments = listOf(
+                navArgument(Routes.LOGIN_NOTICE_ARG) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+            ),
+        ) {
+            LoginRoute(onNavigate = navigate)
         }
         composable(Routes.CHANGE_PASSWORD) {
-            ChangePasswordScreen()
+            ChangePasswordRoute(onNavigate = navigate)
         }
         composable(
             route = Routes.HOME,
@@ -32,7 +49,22 @@ fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) 
             // Um perfil desconhecido nunca chega aqui (o login só aceita técnico e comercial, D-18).
             val role = UserRole.fromFirestore(entry.arguments?.getString(Routes.HOME_ROLE_ARG))
                 ?: UserRole.TECHNICIAN
-            HomeScreen(role = role)
+            HomeScreen(
+                role = role,
+                profileContent = { modifier ->
+                    ProfileRoute(
+                        onSignedOut = { navigate(SessionDestination.Login()) },
+                        modifier = modifier,
+                    )
+                },
+            )
         }
+    }
+}
+
+private fun NavHostController.navigateClearingBackStack(destination: SessionDestination) {
+    navigate(Routes.of(destination)) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
     }
 }
