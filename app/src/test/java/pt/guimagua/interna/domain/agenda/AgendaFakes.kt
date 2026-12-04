@@ -2,6 +2,7 @@ package pt.guimagua.interna.domain.agenda
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import pt.guimagua.interna.domain.model.AgendaVisit
 import pt.guimagua.interna.domain.model.Appointment
 import pt.guimagua.interna.domain.model.AppointmentStatus
@@ -20,12 +21,39 @@ import java.time.Instant
 
 class FakeAppointmentRepository : AppointmentRepository {
     val snapshots = MutableSharedFlow<DayAppointments>(replay = 1)
+    val single = MutableSharedFlow<Appointment?>(replay = 1)
     var lastQuery: Triple<String, Instant, Instant>? = null
+    var inProgress: List<Appointment> = emptyList()
+    var inProgressError: DataError? = null
+    val started = mutableListOf<String>()
+    val checklistWrites = mutableListOf<Triple<String, String, Boolean>>()
+    val notesWrites = mutableListOf<Pair<String, String>>()
 
     override fun observeStaffAppointments(staffId: String, start: Instant, endExclusive: Instant): Flow<DayAppointments> {
         lastQuery = Triple(staffId, start, endExclusive)
         return snapshots
     }
+
+    override fun observeAppointment(id: String): Flow<Appointment?> = single
+
+    override suspend fun findInProgress(staffId: String): Result<List<Appointment>> {
+        inProgressError?.let { return Result.failure(DataException(it)) }
+        return Result.success(inProgress)
+    }
+
+    override fun startIntervention(id: String) {
+        started += id
+    }
+
+    override fun setChecklistItem(id: String, task: String, done: Boolean) {
+        checklistWrites += Triple(id, task, done)
+    }
+
+    override fun updateTechNotes(id: String, notes: String) {
+        notesWrites += id to notes
+    }
+
+    override fun writeFailures(): Flow<DataError> = emptyFlow()
 }
 
 class FakePoolRepository(private val pools: List<Pool> = emptyList(), var error: DataError? = null) : PoolRepository {
@@ -62,6 +90,7 @@ fun appointment(
     serviceId: String = "service-1",
     endDate: String? = null,
     notes: String = "",
+    checklistResults: Map<String, Boolean> = emptyMap(),
 ) = Appointment(
     id = id,
     poolId = poolId,
@@ -72,7 +101,7 @@ fun appointment(
     endDate = endDate?.let(Instant::parse),
     checkinTimestamp = null,
     status = status,
-    checklistResults = emptyMap(),
+    checklistResults = checklistResults,
     notes = notes,
     anomalyReported = false,
     photoPaths = emptyList(),
@@ -81,6 +110,7 @@ fun appointment(
     ticketId = null,
     clientName = "",
     techName = "",
+    techNotes = "",
 )
 
 fun pool(id: String = "pool-1", clientId: String = "client-1") = Pool(

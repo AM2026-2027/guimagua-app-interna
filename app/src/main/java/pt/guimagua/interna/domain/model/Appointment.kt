@@ -26,6 +26,8 @@ data class Appointment(
     val ticketId: String?,
     val clientName: String,
     val techName: String,
+    /** Notas do técnico para o relatório. O `notes` é do backoffice (notas do agendamento). */
+    val techNotes: String,
 )
 
 /** Quantidade de um consumível gasta na intervenção (`appointments.consumables_used`). */

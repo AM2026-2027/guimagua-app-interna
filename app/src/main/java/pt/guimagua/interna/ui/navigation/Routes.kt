@@ -16,12 +16,18 @@ object Routes {
     const val HOME_ROLE_ARG = "role"
     const val HOME = "home/{$HOME_ROLE_ARG}"
 
+    const val INTERVENTION_ID_ARG = "appointmentId"
+    const val INTERVENTION = "intervention/{$INTERVENTION_ID_ARG}"
+
     /** O aviso (ex.: conta inativa) vai na rota para o login o mostrar. */
     fun login(notice: AccessFailure? = null): String =
         if (notice == null) "login" else "login?$LOGIN_NOTICE_ARG=${notice.name}"
 
     /** O perfil vai na rota para o início mostrar as abas certas (técnico ou comercial). */
     fun home(role: UserRole): String = "home/${role.firestoreValue}"
+
+    /** Ecrã da intervenção de um agendamento (check-in, checklist, leituras e notas). */
+    fun intervention(appointmentId: String): String = "intervention/$appointmentId"
 
     fun of(destination: SessionDestination): String = when (destination) {
         is SessionDestination.Login -> login(destination.notice)

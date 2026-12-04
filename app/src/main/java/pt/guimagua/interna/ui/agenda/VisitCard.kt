@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -45,6 +46,7 @@ fun VisitCard(
     visit: AgendaVisit,
     onOpenMaps: (String) -> Unit,
     onCall: (String) -> Unit,
+    onOpenIntervention: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isCancelled = visit.status == AppointmentStatus.CANCELLED
@@ -156,6 +158,17 @@ fun VisitCard(
                     }
                 }
             }
+            if (showActions) {
+                val inProgress = visit.status == AppointmentStatus.IN_PROGRESS
+                FilledTonalButton(
+                    onClick = { onOpenIntervention(visit.appointmentId) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(if (inProgress) R.string.agenda_continue_intervention else R.string.agenda_start_intervention))
+                }
+            }
         }
     }
 }
@@ -223,6 +236,6 @@ internal fun previewVisit(
 @Composable
 private fun VisitCardPreview() {
     GuimaguaTheme {
-        VisitCard(visit = previewVisit("a", 9, AppointmentStatus.SCHEDULED), onOpenMaps = {}, onCall = {}, modifier = Modifier.padding(16.dp))
+        VisitCard(visit = previewVisit("a", 9, AppointmentStatus.SCHEDULED), onOpenMaps = {}, onCall = {}, onOpenIntervention = {}, modifier = Modifier.padding(16.dp))
     }
 }

@@ -43,6 +43,9 @@ data class AppointmentDto(
     var clientName: String = "",
     @get:PropertyName("tech_name") @set:PropertyName("tech_name")
     var techName: String = "",
+    /** Campo novo (app, checkin-execucao): notas do técnico para o relatório. */
+    @get:PropertyName("tech_notes") @set:PropertyName("tech_notes")
+    var techNotes: String = "",
 ) {
     fun toDomain(): Appointment = Appointment(
         id = id,
@@ -63,6 +66,7 @@ data class AppointmentDto(
         ticketId = ticketId,
         clientName = clientName,
         techName = techName,
+        techNotes = techNotes,
     )
 }
 

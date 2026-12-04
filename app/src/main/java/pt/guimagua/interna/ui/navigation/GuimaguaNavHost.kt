@@ -14,6 +14,7 @@ import pt.guimagua.interna.ui.auth.LoginRoute
 import pt.guimagua.interna.ui.auth.SessionDestination
 import pt.guimagua.interna.ui.auth.StartRoute
 import pt.guimagua.interna.ui.home.HomeScreen
+import pt.guimagua.interna.ui.intervention.InterventionRoute
 import pt.guimagua.interna.ui.profile.ProfileRoute
 
 /**
@@ -52,7 +53,12 @@ fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) 
                 ?: UserRole.TECHNICIAN
             HomeScreen(
                 role = role,
-                todayContent = { modifier -> AgendaRoute(modifier = modifier) },
+                todayContent = { modifier ->
+                    AgendaRoute(
+                        onOpenIntervention = { id -> navController.navigate(Routes.intervention(id)) },
+                        modifier = modifier,
+                    )
+                },
                 profileContent = { modifier ->
                     ProfileRoute(
                         onSignedOut = { navigate(SessionDestination.Login()) },
@@ -60,6 +66,12 @@ fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) 
                     )
                 },
             )
+        }
+        composable(
+            route = Routes.INTERVENTION,
+            arguments = listOf(navArgument(Routes.INTERVENTION_ID_ARG) { type = NavType.StringType }),
+        ) {
+            InterventionRoute(onBack = { navController.popBackStack() })
         }
     }
 }
