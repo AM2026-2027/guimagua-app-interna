@@ -12,6 +12,9 @@ enum class ClosureBlocker {
     MISSING_BEFORE_PHOTO,
     MISSING_AFTER_PHOTO,
     MISSING_SIGNATURE,
+
+    /** Visita de diagnóstico (D-20) com a avaria ainda por diagnosticar. */
+    MISSING_DIAGNOSIS,
 }
 
 /** Leituras validadas, prontas a gravar em `pool_readings`. */
@@ -63,12 +66,14 @@ object ClosureRules {
         photoPaths: List<String>,
         clientPresent: Boolean,
         signaturePath: String?,
+        diagnosisPending: Boolean = false,
     ): List<ClosureBlocker> = buildList {
         if (status != AppointmentStatus.IN_PROGRESS) add(ClosureBlocker.NOT_IN_PROGRESS)
         if (parseReadings(readings) == null) add(ClosureBlocker.READINGS_INVALID)
         if (!PhotoRules.has(photoPaths, PhotoKind.BEFORE)) add(ClosureBlocker.MISSING_BEFORE_PHOTO)
         if (!PhotoRules.has(photoPaths, PhotoKind.AFTER)) add(ClosureBlocker.MISSING_AFTER_PHOTO)
         if (clientPresent && signaturePath.isNullOrBlank()) add(ClosureBlocker.MISSING_SIGNATURE)
+        if (diagnosisPending) add(ClosureBlocker.MISSING_DIAGNOSIS)
     }
 
     /** Tarefas da checklist por fazer: não impedem concluir, mas pedem confirmação. */

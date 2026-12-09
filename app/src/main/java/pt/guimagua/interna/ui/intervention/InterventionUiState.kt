@@ -79,9 +79,11 @@ data class InterventionUiState(
         ReadingRules.validate(kind, readings.valueOf(kind), requireValue = closureAttempted)
 
     /** O que falta para concluir; o cliente presente vem do bloco da assinatura. */
-    fun closureBlockers(clientPresent: Boolean): List<ClosureBlocker> {
+    fun closureBlockers(clientPresent: Boolean, diagnosisPending: Boolean = false): List<ClosureBlocker> {
         val appointment = details?.appointment ?: return listOf(ClosureBlocker.NOT_IN_PROGRESS)
-        return ClosureRules.blockers(status, readings, appointment.photoPaths, clientPresent, appointment.signaturePath)
+        return ClosureRules.blockers(
+            status, readings, appointment.photoPaths, clientPresent, appointment.signaturePath, diagnosisPending,
+        )
     }
 
     fun isOutsideIdeal(kind: ReadingKind): Boolean = ReadingRules.isOutsideIdeal(kind, readings.valueOf(kind), thresholds)

@@ -81,10 +81,12 @@ fun InterventionRoute(
     viewModel: InterventionViewModel = hiltViewModel(),
     evidenceViewModel: EvidenceViewModel = hiltViewModel(),
     anomalyViewModel: AnomalyViewModel = hiltViewModel(),
+    diagnosisViewModel: DiagnosisViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val evidence by evidenceViewModel.uiState.collectAsStateWithLifecycle()
     val anomaly by anomalyViewModel.uiState.collectAsStateWithLifecycle()
+    val diagnosis by diagnosisViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // Câmara do sistema (card #111): não precisa da permissão CAMERA.
@@ -154,8 +156,8 @@ fun InterventionRoute(
             onCall = { context.dialPhone(it) },
             onOpenMaps = { context.openInMaps(it) },
             onMessageShown = viewModel::onMessageShown,
-            onCompleteRequested = { viewModel.onCompleteRequested(evidence.clientPresent) },
-            onConfirmCompletion = { viewModel.onConfirmCompletion(evidence.clientPresent) },
+            onCompleteRequested = { viewModel.onCompleteRequested(evidence.clientPresent, diagnosis.pending) },
+            onConfirmCompletion = { viewModel.onConfirmCompletion(evidence.clientPresent, diagnosis.pending) },
             onDismissCompletion = viewModel::onDismissCompletion,
             evidence = EvidenceActions(
                 onTakePhoto = onTakePhoto,
@@ -182,7 +184,29 @@ fun InterventionRoute(
                 onSubmit = anomalyViewModel::onSubmit,
                 onMessageShown = anomalyViewModel::onMessageShown,
             ),
+            diagnosis = DiagnosisActions(
+                onConfirmedChange = diagnosisViewModel::onConfirmedChange,
+                onNotesChange = diagnosisViewModel::onNotesChange,
+                onOpenSheet = diagnosisViewModel::onOpenSheet,
+                onChangeQuantity = diagnosisViewModel::onChangeQuantity,
+                onRemoveItem = diagnosisViewModel::onRemoveItem,
+                onRegister = diagnosisViewModel::onRegisterRequested,
+                onConfirmRegister = diagnosisViewModel::onConfirmRegister,
+                onDismissConfirm = diagnosisViewModel::onDismissConfirm,
+                sheet = QuoteSheetActions(
+                    onQueryChange = diagnosisViewModel::onSheetQueryChange,
+                    onDescriptionChange = diagnosisViewModel::onSheetDescriptionChange,
+                    onPriceChange = diagnosisViewModel::onSheetPriceChange,
+                    onQuantityChange = diagnosisViewModel::onSheetQuantityChange,
+                    onPickPart = diagnosisViewModel::onPickPart,
+                    onPickService = diagnosisViewModel::onPickService,
+                    onAddManual = diagnosisViewModel::onAddManualLine,
+                    onDismiss = diagnosisViewModel::onDismissSheet,
+                ),
+                onMessageShown = diagnosisViewModel::onMessageShown,
+            ),
         ),
+        diagnosis = diagnosis,
     )
 }
 
@@ -208,6 +232,7 @@ data class InterventionActions(
     val onDismissCompletion: () -> Unit = {},
     val evidence: EvidenceActions = EvidenceActions(),
     val anomaly: AnomalyActions = AnomalyActions(),
+    val diagnosis: DiagnosisActions = DiagnosisActions(),
 )
 
 /**
@@ -221,6 +246,7 @@ fun InterventionScreen(
     actions: InterventionActions,
     evidence: EvidenceUiState = EvidenceUiState(),
     anomaly: AnomalyUiState = AnomalyUiState(appointmentId = ""),
+    diagnosis: DiagnosisUiState = DiagnosisUiState(appointmentId = ""),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val message = uiState.message?.let { stringResource(it.messageRes()) }
@@ -242,6 +268,13 @@ fun InterventionScreen(
         if (anomalyMessage != null) {
             snackbarHostState.showSnackbar(anomalyMessage)
             actions.anomaly.onMessageShown()
+        }
+    }
+    val diagnosisMessage = diagnosis.message?.let { stringResource(it.messageRes()) }
+    LaunchedEffect(diagnosisMessage) {
+        if (diagnosisMessage != null) {
+            snackbarHostState.showSnackbar(diagnosisMessage)
+            actions.diagnosis.onMessageShown()
         }
     }
 
@@ -268,7 +301,7 @@ fun InterventionScreen(
                 stringResource((uiState.failure ?: DataError.UNKNOWN).interventionMessageRes()),
                 Modifier.padding(innerPadding),
             )
-            else -> InterventionContent(uiState, evidence, anomaly, details, actions, Modifier.padding(innerPadding))
+            else -> InterventionContent(uiState, evidence, anomaly, diagnosis, details, actions, Modifier.padding(innerPadding))
         }
     }
 }
@@ -278,6 +311,7 @@ private fun InterventionContent(
     uiState: InterventionUiState,
     evidence: EvidenceUiState,
     anomaly: AnomalyUiState,
+    diagnosis: DiagnosisUiState,
     details: InterventionDetails,
     actions: InterventionActions,
     modifier: Modifier = Modifier,
@@ -287,6 +321,7 @@ private fun InterventionContent(
     var notesExpanded by rememberSaveable { mutableStateOf(true) }
     var consumablesExpanded by rememberSaveable { mutableStateOf(true) }
     var anomaliesExpanded by rememberSaveable { mutableStateOf(true) }
+    var diagnosisExpanded by rememberSaveable { mutableStateOf(true) }
     var evidenceExpanded by rememberSaveable { mutableStateOf(true) }
     var signatureExpanded by rememberSaveable { mutableStateOf(true) }
 
@@ -329,6 +364,15 @@ private fun InterventionContent(
             onToggleExpanded = { notesExpanded = !notesExpanded },
             onNotesChange = actions.onNotesChange,
         )
+        // Diagnóstico (D-20): só na visita marcada a partir de um pedido de avaria.
+        if (diagnosis.isVisible) {
+            DiagnosisSection(
+                diagnosis = diagnosis,
+                actions = actions.diagnosis,
+                expanded = diagnosisExpanded,
+                onToggleExpanded = { diagnosisExpanded = !diagnosisExpanded },
+            )
+        }
         // Fotografias, assinatura e conclusão (card #101): só a partir do check-in.
         if (uiState.status == AppointmentStatus.IN_PROGRESS || uiState.status == AppointmentStatus.COMPLETED) {
             // Anomalias (RF-TEC04, D-20): avarias agrupadas no pedido aberto da piscina.
@@ -353,7 +397,7 @@ private fun InterventionContent(
         }
         if (uiState.status == AppointmentStatus.IN_PROGRESS) {
             CompleteSection(
-                blockers = uiState.closureBlockers(evidence.clientPresent),
+                blockers = uiState.closureBlockers(evidence.clientPresent, diagnosis.pending),
                 showBlockers = uiState.closureAttempted,
                 onComplete = actions.onCompleteRequested,
             )
@@ -362,6 +406,10 @@ private fun InterventionContent(
 
     if (uiState.confirmingCompletion) {
         CompleteDialog(uiState = uiState, onConfirm = actions.onConfirmCompletion, onDismiss = actions.onDismissCompletion)
+    }
+
+    diagnosis.sheet?.let { sheet ->
+        QuoteItemSheet(diagnosis = diagnosis, sheet = sheet, actions = actions.diagnosis.sheet)
     }
 
     anomaly.sheet?.let { sheet ->

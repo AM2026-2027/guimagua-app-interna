@@ -11,6 +11,8 @@ data class Service(
     val baseConsumables: List<ConsumableQuantity>,
     val description: String?,
     val isActive: Boolean,
+    /** Preço em euros, com IVA incluído (D-20); `null` quando não está tabelado. */
+    val basePrice: Double? = null,
 )
 
 /** Produto previsto para um serviço (`services.base_consumables`). */

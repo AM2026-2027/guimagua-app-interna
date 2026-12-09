@@ -232,10 +232,10 @@ class InterventionViewModel @Inject constructor(
 
     // --- Fecho da intervenção (card #101) ---
 
-    fun onCompleteRequested(clientPresent: Boolean) {
+    fun onCompleteRequested(clientPresent: Boolean, diagnosisPending: Boolean) {
         val state = _uiState.value
         if (state.details == null) return
-        val blockers = state.closureBlockers(clientPresent)
+        val blockers = state.closureBlockers(clientPresent, diagnosisPending)
         _uiState.update { it.copy(closureAttempted = true, confirmingCompletion = blockers.isEmpty()) }
     }
 
@@ -243,10 +243,10 @@ class InterventionViewModel @Inject constructor(
         _uiState.update { it.copy(confirmingCompletion = false) }
     }
 
-    fun onConfirmCompletion(clientPresent: Boolean) {
+    fun onConfirmCompletion(clientPresent: Boolean, diagnosisPending: Boolean) {
         val state = _uiState.value
         val details = state.details ?: return
-        val result = completeIntervention(details, state.readings, state.notes, clientPresent, state.catalog)
+        val result = completeIntervention(details, state.readings, state.notes, clientPresent, state.catalog, diagnosisPending)
         if (result is CompleteResult.Completed) {
             // As notas vão no fecho; não é preciso a gravação pendente.
             notesJob?.cancel()
