@@ -16,6 +16,7 @@ import pt.guimagua.interna.ui.auth.StartRoute
 import pt.guimagua.interna.ui.home.HomeScreen
 import pt.guimagua.interna.ui.intervention.InterventionRoute
 import pt.guimagua.interna.ui.profile.ProfileRoute
+import pt.guimagua.interna.ui.survey.SurveyRoute
 
 /**
  * Grafo de navegação: arranque → login → (palavra-passe nova, D-16) → início por perfil (D-18).
@@ -59,6 +60,13 @@ fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) 
                         modifier = modifier,
                     )
                 },
+                // O comercial vê a mesma agenda, mas cada visita abre a vistoria (RF-COM01).
+                surveysContent = { modifier ->
+                    AgendaRoute(
+                        onOpenIntervention = { id -> navController.navigate(Routes.survey(id)) },
+                        modifier = modifier,
+                    )
+                },
                 profileContent = { modifier ->
                     ProfileRoute(
                         onSignedOut = { navigate(SessionDestination.Login()) },
@@ -72,6 +80,12 @@ fun GuimaguaNavHost(navController: NavHostController = rememberNavController()) 
             arguments = listOf(navArgument(Routes.INTERVENTION_ID_ARG) { type = NavType.StringType }),
         ) {
             InterventionRoute(onBack = { navController.popBackStack() })
+        }
+        composable(
+            route = Routes.SURVEY,
+            arguments = listOf(navArgument(Routes.SURVEY_ID_ARG) { type = NavType.StringType }),
+        ) {
+            SurveyRoute(onBack = { navController.popBackStack() })
         }
     }
 }

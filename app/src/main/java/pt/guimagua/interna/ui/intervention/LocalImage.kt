@@ -21,9 +21,11 @@ fun LocalImage(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    /** Lado maior a ler, em píxeis: miniaturas por omissão; mais para ver a imagem em ecrã inteiro. */
+    maxDimension: Int = THUMBNAIL_SIZE,
 ) {
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, preview) {
-        value = withContext(Dispatchers.IO) { decodeThumbnail(preview.path) }
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, preview, maxDimension) {
+        value = withContext(Dispatchers.IO) { decodeThumbnail(preview.path, maxDimension) }
     }
     val image = bitmap
     if (image == null) {
@@ -33,11 +35,11 @@ fun LocalImage(
     }
 }
 
-private fun decodeThumbnail(path: String): ImageBitmap? = runCatching {
+private fun decodeThumbnail(path: String, maxDimension: Int): ImageBitmap? = runCatching {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(path, bounds)
     val options = BitmapFactory.Options().apply {
-        inSampleSize = PhotoRules.sampleSize(bounds.outWidth, bounds.outHeight, THUMBNAIL_SIZE)
+        inSampleSize = PhotoRules.sampleSize(bounds.outWidth, bounds.outHeight, maxDimension)
     }
     BitmapFactory.decodeFile(path, options)?.asImageBitmap()
 }.getOrNull()

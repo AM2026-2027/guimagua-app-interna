@@ -91,6 +91,7 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.ai)
     implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)

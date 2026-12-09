@@ -47,7 +47,6 @@
     <string name="tab_today">Serviços do dia</string>
     <string name="tab_surveys">Vistorias</string>
     <string name="tab_profile">Perfil</string>
-    <string name="surveys_placeholder">Aqui vão aparecer as visitas de vistoria agendadas.</string>
 
     <!-- Agenda do dia (card #98, RF-TEC01) -->
     <string name="agenda_greeting">Olá, %1$s</string>
@@ -314,4 +313,72 @@
         <item quantity="many">%1$d avarias</item>
         <item quantity="other">%1$d avarias</item>
     </plurals>
+
+    <!-- Vistoria comercial (RF-COM01–03, D-21) -->
+    <string name="survey_title">Vistoria</string>
+    <string name="survey_started_at">Iniciada às %1$s</string>
+    <string name="survey_start_explanation">Ao iniciar, a vistoria passa a Em curso e fica registada a hora de início.</string>
+    <string name="survey_start">Iniciar vistoria</string>
+    <string name="survey_blocked_not_today">A vistoria só pode ser iniciada no dia da visita.</string>
+    <string name="survey_blocked_another">Já tem outra visita em curso. Termine-a antes de iniciar esta.</string>
+    <string name="survey_completed">Esta vistoria já foi concluída.</string>
+    <string name="survey_start_failed">Não foi possível iniciar a vistoria. Tente de novo.</string>
+    <string name="survey_done">Vistoria concluída.</string>
+    <string name="survey_project_title">Tipo de projeto</string>
+    <string name="survey_project_subtitle">Obrigatório para concluir</string>
+    <string name="survey_project_new_build">Obra nova</string>
+    <string name="survey_project_renovation">Remodelação</string>
+    <string name="survey_project_new_client">Cliente angariado</string>
+    <string name="survey_site_title">Foto do local</string>
+    <string name="survey_site_subtitle">Base para a simulação da piscina</string>
+    <string name="survey_site_tip">Fotografe o espaço inteiro onde vai ficar a piscina, de pé e na horizontal, como o cliente o vai ver.</string>
+    <string name="survey_pool_title">Piscina pretendida</string>
+    <string name="survey_pool_subtitle">Orienta a simulação e o orçamento</string>
+    <string name="survey_pool_shape">Forma</string>
+    <string name="survey_shape_rectangular">Retangular</string>
+    <string name="survey_shape_freeform">Livre</string>
+    <string name="survey_shape_roman_steps">Com escada romana</string>
+    <string name="survey_pool_length">Comprimento</string>
+    <string name="survey_pool_width">Largura</string>
+    <string name="survey_unit_meters">m</string>
+    <string name="survey_pool_dimension_error">Entre 1 e 50 m</string>
+    <string name="survey_pool_wishes">O que o cliente pretende</string>
+    <string name="survey_pool_wishes_placeholder">Ex.: zona de praia, iluminação LED, deck em madeira.</string>
+    <string name="survey_pool_wishes_counter">%1$d/%2$d</string>
+    <string name="survey_simulation_title">Simulação da piscina</string>
+    <string name="survey_simulation_subtitle">Gerada por IA a partir da foto do local</string>
+    <string name="survey_simulation_badge">Geradas: %1$d/%2$d</string>
+    <string name="survey_simulation_unsaved">Ainda não guardada na vistoria.</string>
+    <string name="survey_simulation_save">Guardar esta simulação</string>
+    <string name="survey_simulation_generating">A gerar a simulação… pode demorar até um minuto.</string>
+    <string name="survey_simulation_needs_photo">Tire primeiro a foto do local.</string>
+    <string name="survey_simulation_limit">Limite de simulações desta vistoria atingido (máximo: %1$d).</string>
+    <string name="survey_simulation_generate">Gerar simulação</string>
+    <string name="survey_simulation_generate_another">Gerar outra</string>
+    <string name="survey_simulation_note">Precisa de ligação à internet. A imagem é ilustrativa e não substitui o projeto.</string>
+    <string name="survey_before">Antes</string>
+    <string name="survey_after">Simulação</string>
+    <string name="survey_simulation_full_screen">Ver em ecrã inteiro</string>
+    <string name="survey_simulation_saved_elsewhere">Simulação guardada noutro dispositivo.</string>
+    <string name="survey_simulation_previous">Anterior</string>
+    <string name="survey_simulation_next">Seguinte</string>
+    <string name="survey_simulation_position">Simulação: %1$d/%2$d</string>
+    <string name="survey_close">Fechar</string>
+    <string name="survey_simulation_saving">A guardar a simulação…</string>
+    <string name="survey_simulation_error_offline">Sem ligação à internet. Tente de novo quando tiver rede.</string>
+    <string name="survey_simulation_error_quota">O limite de utilização da IA foi atingido. Contacte o backoffice.</string>
+    <string name="survey_simulation_error_no_image">Não foi possível gerar a imagem com estes dados. Ajuste as notas e tente de novo.</string>
+    <string name="survey_simulation_error_service">O serviço de simulação não está disponível. Contacte o backoffice.</string>
+    <string name="survey_simulation_error_photo">Não foi possível ler a foto do local. Tire-a de novo.</string>
+    <string name="survey_simulation_error_unknown">Não foi possível gerar a simulação. Tente de novo.</string>
+    <string name="survey_blocker_not_in_progress">A vistoria tem de estar em curso.</string>
+    <string name="survey_blocker_project_type">Escolha o tipo de projeto.</string>
+    <string name="survey_blocker_site_photo">Falta enviar a foto do local.</string>
+    <string name="survey_blocker_dimensions">Corrija as medidas da piscina (entre 1 e 50 m).</string>
+    <string name="survey_complete">Concluir vistoria</string>
+    <string name="survey_complete_dialog_title">Concluir a vistoria?</string>
+    <string name="survey_summary_project">Tipo de projeto: %1$s</string>
+    <string name="survey_summary_photo">Foto do local: enviada</string>
+    <string name="survey_summary_simulation_yes">Simulação: guardada</string>
+    <string name="survey_summary_simulation_no">Simulação: não guardada (opcional)</string>
 </resources>
