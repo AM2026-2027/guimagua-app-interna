@@ -4,6 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import pt.guimagua.interna.data.repository.FirebaseAnomalyRepository
 import pt.guimagua.interna.data.repository.FirebaseEvidenceRepository
 import pt.guimagua.interna.data.repository.FirestoreAppointmentRepository
 import pt.guimagua.interna.data.repository.FirestoreClientRepository
@@ -13,6 +14,7 @@ import pt.guimagua.interna.data.repository.FirestorePoolReadingRepository
 import pt.guimagua.interna.data.repository.FirestorePoolRepository
 import pt.guimagua.interna.data.repository.FirestoreServiceRepository
 import pt.guimagua.interna.data.repository.FirestoreSettingsRepository
+import pt.guimagua.interna.domain.repository.AnomalyRepository
 import pt.guimagua.interna.domain.repository.AppointmentRepository
 import pt.guimagua.interna.domain.repository.ClientRepository
 import pt.guimagua.interna.domain.repository.ClosureRepository
@@ -54,4 +56,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindEvidenceRepository(impl: FirebaseEvidenceRepository): EvidenceRepository
+
+    @Binds
+    abstract fun bindAnomalyRepository(impl: FirebaseAnomalyRepository): AnomalyRepository
 }

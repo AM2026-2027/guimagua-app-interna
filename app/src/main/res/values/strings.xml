@@ -255,4 +255,63 @@
         <item quantity="many">%1$d fotografias</item>
         <item quantity="other">%1$d fotografias</item>
     </plurals>
+
+    <!-- Anomalias (RF-TEC04, D-20) -->
+    <string name="anomaly_title">Anomalias</string>
+    <string name="anomaly_subtitle">Equipamentos avariados, para o backoffice</string>
+    <string name="anomaly_empty">Esta piscina não tem avarias à espera de diagnóstico.</string>
+    <string name="anomaly_ticket_status">Pedido de avaria · %1$s</string>
+    <string name="anomaly_status_pending">Pendente de triagem</string>
+    <string name="anomaly_status_in_analysis">Em triagem</string>
+    <string name="anomaly_status_responded">Respondido</string>
+    <string name="anomaly_status_unknown">Estado desconhecido</string>
+    <string name="anomaly_grouped_note">Todas as avarias desta piscina seguem neste pedido até à visita de diagnóstico.</string>
+    <string name="anomaly_client_request">Pedido do cliente</string>
+    <string name="anomaly_origin_this_visit">Reportada nesta visita</string>
+    <string name="anomaly_origin_other_visit">Reportada por um técnico noutra visita</string>
+    <string name="anomaly_origin_client">Reportada pelo cliente</string>
+    <string name="anomaly_priority_tag">Urgência: %1$s</string>
+    <string name="anomaly_photo_description">Foto da avaria (%1$d)</string>
+    <string name="anomaly_photo_unavailable">Foto indisponível</string>
+    <string name="anomaly_report">Reportar anomalia</string>
+    <string name="anomaly_limit_reached">Atingiu o limite de anomalias desta visita (máximo: %1$d).</string>
+    <string name="anomaly_load_denied">Sem acesso aos pedidos de avaria. Confirme com o backoffice as regras de acesso.</string>
+    <string name="anomaly_load_failed">Não foi possível carregar os pedidos de avaria.</string>
+    <string name="anomaly_sheet_title">Reportar anomalia</string>
+    <string name="anomaly_equipment_label">Equipamento</string>
+    <string name="anomaly_equipment_filtration_pump">Bomba de filtração</string>
+    <string name="anomaly_equipment_filter">Filtro</string>
+    <string name="anomaly_equipment_salt_chlorinator">Eletrólise de sal</string>
+    <string name="anomaly_equipment_heating">Aquecimento</string>
+    <string name="anomaly_equipment_lighting">Iluminação</string>
+    <string name="anomaly_equipment_electrical_panel">Quadro elétrico</string>
+    <string name="anomaly_equipment_cleaning_robot">Robot de limpeza</string>
+    <string name="anomaly_equipment_structure">Estrutura/revestimento</string>
+    <string name="anomaly_equipment_other">Outro</string>
+    <string name="anomaly_equipment_missing">Escolha o equipamento avariado.</string>
+    <string name="anomaly_description_label">Descrição da avaria</string>
+    <string name="anomaly_description_placeholder">O que se passa, desde quando e o que verificou…</string>
+    <string name="anomaly_description_counter">Caracteres: %1$d/%2$d</string>
+    <string name="anomaly_description_short">A descrição é demasiado curta (mínimo: %1$d).</string>
+    <string name="anomaly_description_long">A descrição é demasiado longa (máximo: %1$d).</string>
+    <string name="anomaly_priority_label">Urgência</string>
+    <string name="anomaly_priority_low">Baixa</string>
+    <string name="anomaly_priority_normal">Normal</string>
+    <string name="anomaly_priority_high">Alta</string>
+    <string name="anomaly_photos_label">Fotografias: %1$d/%2$d</string>
+    <string name="anomaly_add_photo">Tirar fotografia</string>
+    <string name="anomaly_remove_photo">Retirar %1$s</string>
+    <string name="anomaly_sheet_note">O backoffice vai marcar uma visita técnica de diagnóstico. Se a piscina já tiver um pedido de avaria em aberto, esta anomalia junta-se a esse pedido.</string>
+    <string name="anomaly_submit">Enviar</string>
+    <string name="anomaly_sent">Anomalia enviada ao backoffice. Sem rede, segue quando a ligação voltar.</string>
+    <string name="anomaly_not_in_progress">Só é possível reportar anomalias com a intervenção em curso.</string>
+    <string name="anomaly_limit_message">Atingiu o limite de anomalias desta visita.</string>
+    <string name="anomaly_write_denied">O pedido de avaria foi recusado. Confirme com o backoffice as regras de acesso.</string>
+    <string name="anomaly_write_failed">Não foi possível gravar o pedido de avaria.</string>
+
+    <plurals name="anomaly_count">
+        <item quantity="one">%1$d avaria</item>
+        <item quantity="many">%1$d avarias</item>
+        <item quantity="other">%1$d avarias</item>
+    </plurals>
 </resources>
