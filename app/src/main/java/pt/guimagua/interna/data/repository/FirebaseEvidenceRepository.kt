@@ -92,8 +92,9 @@ class FirebaseEvidenceRepository @Inject constructor(
         }
     }
 
+    // Inclui as fotos da intervenção (`photos/`) e as da vistoria comercial (`survey/`), D-09.
     override fun uploads(appointmentId: String): Flow<List<EvidenceUpload>> {
-        val prefix = PhotoRules.folder(appointmentId) + "/"
+        val prefix = "appointments/$appointmentId/"
         return state.map { uploads -> uploads.values.filter { it.storagePath.startsWith(prefix) } }
     }
 

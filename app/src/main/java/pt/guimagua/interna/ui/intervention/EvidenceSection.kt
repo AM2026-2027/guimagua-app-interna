@@ -146,7 +146,7 @@ private fun ExtraPhotoRow(number: Int, slot: PhotoSlot, enabled: Boolean, action
 
 /** Miniatura (cópia local), ou um marcador quando a foto foi enviada noutro dispositivo ou ainda não existe. */
 @Composable
-private fun PhotoBox(slot: PhotoSlot, description: String, label: String?) {
+internal fun PhotoBox(slot: PhotoSlot, description: String, label: String?) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -184,7 +184,7 @@ private fun PhotoBox(slot: PhotoSlot, description: String, label: String?) {
 }
 
 @Composable
-private fun SlotStatus(slot: PhotoSlot, onRetry: (String) -> Unit) {
+internal fun SlotStatus(slot: PhotoSlot, onRetry: (String) -> Unit) {
     when {
         slot.isUploading -> Text(
             text = stringResource(R.string.evidence_uploading),

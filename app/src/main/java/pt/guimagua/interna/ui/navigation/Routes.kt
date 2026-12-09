@@ -19,6 +19,9 @@ object Routes {
     const val INTERVENTION_ID_ARG = "appointmentId"
     const val INTERVENTION = "intervention/{$INTERVENTION_ID_ARG}"
 
+    const val SURVEY_ID_ARG = "appointmentId"
+    const val SURVEY = "survey/{$SURVEY_ID_ARG}"
+
     /** O aviso (ex.: conta inativa) vai na rota para o login o mostrar. */
     fun login(notice: AccessFailure? = null): String =
         if (notice == null) "login" else "login?$LOGIN_NOTICE_ARG=${notice.name}"
@@ -28,6 +31,9 @@ object Routes {
 
     /** Ecrã da intervenção de um agendamento (check-in, checklist, leituras e notas). */
     fun intervention(appointmentId: String): String = "intervention/$appointmentId"
+
+    /** Ecrã da vistoria comercial de um agendamento (RF-COM01–03). */
+    fun survey(appointmentId: String): String = "survey/$appointmentId"
 
     fun of(destination: SessionDestination): String = when (destination) {
         is SessionDestination.Login -> login(destination.notice)
