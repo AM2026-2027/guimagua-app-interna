@@ -24,6 +24,7 @@ class CompleteInterventionUseCase @Inject constructor(
         techNotes: String,
         clientPresent: Boolean,
         catalog: Map<String, Consumable>,
+        diagnosisPending: Boolean = false,
     ): CompleteResult {
         val appointment = details.appointment
         val blockers = ClosureRules.blockers(
@@ -32,6 +33,7 @@ class CompleteInterventionUseCase @Inject constructor(
             photoPaths = appointment.photoPaths,
             clientPresent = clientPresent,
             signaturePath = appointment.signaturePath,
+            diagnosisPending = diagnosisPending,
         )
         val parsed = ClosureRules.parseReadings(readings)
         if (blockers.isNotEmpty() || parsed == null) {

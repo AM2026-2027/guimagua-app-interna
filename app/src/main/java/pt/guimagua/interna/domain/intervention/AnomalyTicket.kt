@@ -1,5 +1,7 @@
 package pt.guimagua.interna.domain.intervention
 
+import pt.guimagua.interna.domain.diagnosis.Diagnosis
+import pt.guimagua.interna.domain.diagnosis.QuoteItem
 import java.time.Instant
 
 /**
@@ -103,4 +105,9 @@ data class AnomalyTicket(
     val anomalies: List<Anomaly>,
     val photoPaths: List<String>,
     val createdAt: Instant?,
+    /** `tickets.category`; nas consultas de avarias é sempre `breakdown`. */
+    val category: String? = null,
+    /** Diagnóstico da visita (D-20), quando já foi registado. */
+    val diagnosis: Diagnosis? = null,
+    val quoteItems: List<QuoteItem> = emptyList(),
 )

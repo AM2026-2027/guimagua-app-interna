@@ -21,6 +21,8 @@ data class ConsumableDto(
     var category: String? = null,
     @get:PropertyName("is_active") @set:PropertyName("is_active")
     var isActive: Boolean = true,
+    @get:PropertyName("unit_price") @set:PropertyName("unit_price")
+    var unitPrice: Double? = null,
 ) {
     fun toDomain(): Consumable = Consumable(
         id = id,
@@ -32,5 +34,7 @@ data class ConsumableDto(
         sku = sku,
         category = category,
         isActive = isActive,
+        // Um preço negativo ou inválido conta como "sem preço" (o orçamento pede-o ao fornecedor).
+        unitPrice = unitPrice?.takeIf { it.isFinite() && it >= 0 },
     )
 }

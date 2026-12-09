@@ -287,7 +287,7 @@ private fun StockLine(consumable: Consumable) {
 }
 
 @Composable
-private fun QuantityButton(symbol: String, description: String, onClick: () -> Unit) {
+internal fun QuantityButton(symbol: String, description: String, onClick: () -> Unit) {
     OutlinedIconButton(
         onClick = onClick,
         modifier = Modifier.semantics { contentDescription = description },

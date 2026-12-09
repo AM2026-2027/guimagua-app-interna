@@ -2,7 +2,6 @@ package pt.guimagua.interna.data.repository
 
 import android.net.Uri
 import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
@@ -29,12 +28,9 @@ import pt.guimagua.interna.data.media.EvidenceFiles
 import pt.guimagua.interna.data.media.PhotoCompressor
 import pt.guimagua.interna.data.storage.toStorageError
 import pt.guimagua.interna.domain.intervention.Anomaly
-import pt.guimagua.interna.domain.intervention.AnomalyPriority
 import pt.guimagua.interna.domain.intervention.AnomalyRules
 import pt.guimagua.interna.domain.intervention.AnomalyTicket
-import pt.guimagua.interna.domain.intervention.Equipment
 import pt.guimagua.interna.domain.intervention.QuoteStatus
-import pt.guimagua.interna.domain.intervention.ReporterRole
 import pt.guimagua.interna.domain.intervention.TicketStatus
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.model.DataException
@@ -214,38 +210,6 @@ class FirebaseAnomalyRepository @Inject constructor(
         // Hora do dispositivo: o serverTimestamp não é aceite dentro de uma lista.
         "reported_at" to reportedAt?.let { Timestamp(Date.from(it)) },
     )
-
-    /** Mapeamento manual: `anomalies` é uma lista de mapas e os tickets antigos não a têm. */
-    private fun DocumentSnapshot.toTicket(): AnomalyTicket? = runCatching {
-        val rawQuoteStatus = getString(QUOTE_STATUS)
-        AnomalyTicket(
-            id = id,
-            clientId = getString("client_id").orEmpty(),
-            poolId = getString(POOL_ID).orEmpty(),
-            status = TicketStatus.fromFirestore(getString("status")),
-            quoteStatus = QuoteStatus.fromFirestore(rawQuoteStatus),
-            rawQuoteStatus = rawQuoteStatus,
-            priority = AnomalyPriority.fromFirestore(getString(PRIORITY)),
-            description = getString(DESCRIPTION).orEmpty(),
-            anomalies = (get(ANOMALIES) as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.toAnomaly() },
-            photoPaths = (get(PHOTO_PATHS) as? List<*>).orEmpty().filterIsInstance<String>(),
-            createdAt = getTimestamp("created_at")?.toDate()?.toInstant(),
-        )
-    }.getOrNull()
-
-    private fun Map<*, *>.toAnomaly(): Anomaly? {
-        val description = (this["description"] as? String)?.takeIf { it.isNotBlank() } ?: return null
-        return Anomaly(
-            equipment = Equipment.fromFirestore(this["equipment"] as? String),
-            description = description,
-            priority = AnomalyPriority.fromFirestore(this["priority"] as? String) ?: AnomalyPriority.NORMAL,
-            reportedBy = this["reported_by"] as? String,
-            reporterRole = ReporterRole.fromFirestore(this["reported_by_role"] as? String),
-            appointmentId = this["appointment_id"] as? String,
-            photoPaths = (this["photo_paths"] as? List<*>).orEmpty().filterIsInstance<String>(),
-            reportedAt = (this["reported_at"] as? Timestamp)?.toDate()?.toInstant(),
-        )
-    }
 
     private companion object {
         const val POOL_ID = "pool_id"

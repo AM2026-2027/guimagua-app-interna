@@ -55,6 +55,14 @@ class ClosureRulesTest {
     }
 
     @Test
+    fun `pending diagnosis blocks the closure`() {
+        val blockers = ClosureRules.blockers(
+            AppointmentStatus.IN_PROGRESS, validReadings, bothPhotos, clientPresent = false, null, diagnosisPending = true,
+        )
+        assertEquals(listOf(ClosureBlocker.MISSING_DIAGNOSIS), blockers)
+    }
+
+    @Test
     fun `signature only required when the client is present`() {
         val signed = ClosureRules.blockers(
             AppointmentStatus.IN_PROGRESS, validReadings, bothPhotos, clientPresent = true, "appointments/a1/photos/signature.png",

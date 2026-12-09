@@ -53,6 +53,7 @@ fun ClosureBlocker.messageRes(): Int = when (this) {
     ClosureBlocker.MISSING_BEFORE_PHOTO -> R.string.complete_blocker_before
     ClosureBlocker.MISSING_AFTER_PHOTO -> R.string.complete_blocker_after
     ClosureBlocker.MISSING_SIGNATURE -> R.string.complete_blocker_signature
+    ClosureBlocker.MISSING_DIAGNOSIS -> R.string.complete_blocker_diagnosis
 }
 
 /** Erro de envio de uma foto ou da assinatura. */
