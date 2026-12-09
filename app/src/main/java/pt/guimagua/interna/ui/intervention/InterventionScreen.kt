@@ -80,9 +80,11 @@ fun InterventionRoute(
     onBack: () -> Unit,
     viewModel: InterventionViewModel = hiltViewModel(),
     evidenceViewModel: EvidenceViewModel = hiltViewModel(),
+    anomalyViewModel: AnomalyViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val evidence by evidenceViewModel.uiState.collectAsStateWithLifecycle()
+    val anomaly by anomalyViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     // Câmara do sistema (card #111): não precisa da permissão CAMERA.
@@ -115,9 +117,24 @@ fun InterventionRoute(
         }
     }
 
+    // Fotos das anomalias (RF-TEC04): também com a câmara do sistema.
+    val anomalyCameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        anomalyViewModel.onCaptureResult(saved)
+    }
+    val onTakeAnomalyPhoto: () -> Unit = {
+        anomalyViewModel.onCaptureRequested()?.let { uri ->
+            try {
+                anomalyCameraLauncher.launch(uri.toUri())
+            } catch (_: ActivityNotFoundException) {
+                anomalyViewModel.onCameraUnavailable()
+            }
+        }
+    }
+
     InterventionScreen(
         uiState = uiState,
         evidence = evidence,
+        anomaly = anomaly,
         actions = InterventionActions(
             onBack = onBack,
             onStart = viewModel::onStart,
@@ -153,6 +170,18 @@ fun InterventionRoute(
                 onResign = evidenceViewModel::onResign,
                 onMessageShown = evidenceViewModel::onMessageShown,
             ),
+            anomaly = AnomalyActions(
+                onReport = anomalyViewModel::onOpenSheet,
+                onRetryUpload = anomalyViewModel::onRetryUpload,
+                onEquipmentChange = anomalyViewModel::onEquipmentChange,
+                onDescriptionChange = anomalyViewModel::onDescriptionChange,
+                onPriorityChange = anomalyViewModel::onPriorityChange,
+                onTakePhoto = onTakeAnomalyPhoto,
+                onRemovePhoto = anomalyViewModel::onRemoveDraftPhoto,
+                onDismiss = anomalyViewModel::onDismissSheet,
+                onSubmit = anomalyViewModel::onSubmit,
+                onMessageShown = anomalyViewModel::onMessageShown,
+            ),
         ),
     )
 }
@@ -178,11 +207,12 @@ data class InterventionActions(
     val onConfirmCompletion: () -> Unit = {},
     val onDismissCompletion: () -> Unit = {},
     val evidence: EvidenceActions = EvidenceActions(),
+    val anomaly: AnomalyActions = AnomalyActions(),
 )
 
 /**
- * Execução do serviço (cards #99, #100 e #101): check-in, checklist, leituras, consumíveis, notas,
- * fotografias, assinatura e conclusão.
+ * Execução do serviço (cards #99, #100 e #101, RF-TEC04): check-in, checklist, leituras, consumíveis, notas,
+ * anomalias, fotografias, assinatura e conclusão.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -190,6 +220,7 @@ fun InterventionScreen(
     uiState: InterventionUiState,
     actions: InterventionActions,
     evidence: EvidenceUiState = EvidenceUiState(),
+    anomaly: AnomalyUiState = AnomalyUiState(appointmentId = ""),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val message = uiState.message?.let { stringResource(it.messageRes()) }
@@ -204,6 +235,13 @@ fun InterventionScreen(
         if (evidenceMessage != null) {
             snackbarHostState.showSnackbar(evidenceMessage)
             actions.evidence.onMessageShown()
+        }
+    }
+    val anomalyMessage = anomaly.message?.let { stringResource(it.messageRes()) }
+    LaunchedEffect(anomalyMessage) {
+        if (anomalyMessage != null) {
+            snackbarHostState.showSnackbar(anomalyMessage)
+            actions.anomaly.onMessageShown()
         }
     }
 
@@ -230,7 +268,7 @@ fun InterventionScreen(
                 stringResource((uiState.failure ?: DataError.UNKNOWN).interventionMessageRes()),
                 Modifier.padding(innerPadding),
             )
-            else -> InterventionContent(uiState, evidence, details, actions, Modifier.padding(innerPadding))
+            else -> InterventionContent(uiState, evidence, anomaly, details, actions, Modifier.padding(innerPadding))
         }
     }
 }
@@ -239,6 +277,7 @@ fun InterventionScreen(
 private fun InterventionContent(
     uiState: InterventionUiState,
     evidence: EvidenceUiState,
+    anomaly: AnomalyUiState,
     details: InterventionDetails,
     actions: InterventionActions,
     modifier: Modifier = Modifier,
@@ -247,6 +286,7 @@ private fun InterventionContent(
     var readingsExpanded by rememberSaveable { mutableStateOf(true) }
     var notesExpanded by rememberSaveable { mutableStateOf(true) }
     var consumablesExpanded by rememberSaveable { mutableStateOf(true) }
+    var anomaliesExpanded by rememberSaveable { mutableStateOf(true) }
     var evidenceExpanded by rememberSaveable { mutableStateOf(true) }
     var signatureExpanded by rememberSaveable { mutableStateOf(true) }
 
@@ -291,6 +331,13 @@ private fun InterventionContent(
         )
         // Fotografias, assinatura e conclusão (card #101): só a partir do check-in.
         if (uiState.status == AppointmentStatus.IN_PROGRESS || uiState.status == AppointmentStatus.COMPLETED) {
+            // Anomalias (RF-TEC04, D-20): avarias agrupadas no pedido aberto da piscina.
+            AnomaliesSection(
+                anomaly = anomaly,
+                actions = actions.anomaly,
+                expanded = anomaliesExpanded,
+                onToggleExpanded = { anomaliesExpanded = !anomaliesExpanded },
+            )
             EvidenceSection(
                 evidence = evidence,
                 actions = actions.evidence,
@@ -315,6 +362,10 @@ private fun InterventionContent(
 
     if (uiState.confirmingCompletion) {
         CompleteDialog(uiState = uiState, onConfirm = actions.onConfirmCompletion, onDismiss = actions.onDismissCompletion)
+    }
+
+    anomaly.sheet?.let { sheet ->
+        AnomalySheet(sheet = sheet, errors = anomaly.sheetErrors, actions = actions.anomaly)
     }
 
     uiState.consumablesSheet?.let { sheet ->
