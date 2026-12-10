@@ -17,6 +17,10 @@ import pt.guimagua.interna.domain.model.AppointmentStatus
 import pt.guimagua.interna.domain.model.Consumable
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.model.PoolReading
+import pt.guimagua.interna.domain.telemetry.PoolTelemetry
+import pt.guimagua.interna.domain.telemetry.SensorCheckRules
+import pt.guimagua.interna.domain.telemetry.SensorTolerances
+import java.time.Instant
 
 /** Produto registado, pronto a mostrar (o artigo pode ser `null` se não foi possível lê-lo). */
 data class UsedLine(val consumableId: String, val consumable: Consumable?, val quantity: Int)
@@ -48,6 +52,8 @@ data class InterventionUiState(
     val readings: ReadingsInput = ReadingsInput(),
     val lastReading: PoolReading? = null,
     val thresholds: AlertThresholds? = null,
+    /** Valor atual do sensor da piscina (D-22); `null` se não houver ou não foi possível lê-lo. */
+    val telemetry: PoolTelemetry? = null,
     val notes: String = "",
     /** Artigos conhecidos: os ativos do catálogo e os já registados nesta visita. */
     val catalog: Map<String, Consumable> = emptyMap(),
@@ -84,6 +90,18 @@ data class InterventionUiState(
         return ClosureRules.blockers(
             status, readings, appointment.photoPaths, clientPresent, appointment.signaturePath, diagnosisPending,
         )
+    }
+
+    /** Tolerâncias da comparação com o sensor, editadas pelo admin (D-22). */
+    val tolerances: SensorTolerances get() = SensorTolerances.from(thresholds)
+
+    /** Telemetria com 30 minutos ou menos, ou `null`. */
+    fun freshTelemetry(now: Instant): PoolTelemetry? = SensorCheckRules.fresh(telemetry, now)
+
+    /** Valor do sensor quando a leitura escrita passa a tolerância (aviso ao técnico; não bloqueia o fecho). */
+    fun sensorDifference(kind: ReadingKind, now: Instant): Double? {
+        if (readingError(kind) != null) return null
+        return SensorCheckRules.differingSensorValue(kind, ReadingRules.parse(readings.valueOf(kind)), telemetry, tolerances, now)
     }
 
     fun isOutsideIdeal(kind: ReadingKind): Boolean = ReadingRules.isOutsideIdeal(kind, readings.valueOf(kind), thresholds)

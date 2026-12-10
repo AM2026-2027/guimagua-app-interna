@@ -6,6 +6,7 @@ import pt.guimagua.interna.domain.intervention.StockChange
 import pt.guimagua.interna.domain.intervention.StockMovement
 import pt.guimagua.interna.domain.model.ConsumableUsage
 import pt.guimagua.interna.domain.model.DataError
+import pt.guimagua.interna.domain.telemetry.SensorCheck
 
 /** Tudo o que é gravado ao concluir a intervenção, de uma só vez. */
 data class ClosureRequest(
@@ -13,6 +14,8 @@ data class ClosureRequest(
     val poolId: String,
     val techId: String,
     val readings: ClosureReadings,
+    /** Comparação das leituras com o sensor (D-22), gravada com a leitura. */
+    val sensorCheck: SensorCheck,
     val techNotes: String,
     val consumablesUsed: List<ConsumableUsage>,
     val stockChanges: List<StockChange>,

@@ -1,5 +1,6 @@
 package pt.guimagua.interna.data.repository
 
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +13,9 @@ import pt.guimagua.interna.domain.model.AppointmentStatus
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.repository.ClosureRepository
 import pt.guimagua.interna.domain.repository.ClosureRequest
+import pt.guimagua.interna.domain.telemetry.SensorCheck
+import pt.guimagua.interna.domain.telemetry.SensorCheckRules
+import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -55,6 +59,10 @@ class FirestoreClosureRepository @Inject constructor(
                 "temperature_c" to request.readings.temperature,
                 "salinity_gl" to request.readings.salinity,
                 "timestamp" to now,
+                "source" to SOURCE_MANUAL,
+                // Quem fez a leitura, para o backoffice mostrar "Manual · técnico" sem ler o agendamento (D-22).
+                "tech_id" to request.techId,
+                "telemetry_check" to request.sensorCheck.toFirestore(),
             ),
         )
 
@@ -92,6 +100,28 @@ class FirestoreClosureRepository @Inject constructor(
         "created_at" to FieldValue.serverTimestamp(),
     )
 
+    /** `pool_readings.telemetry_check` (D-22): resultado, valores do sensor nesse momento e tolerâncias usadas. */
+    private fun SensorCheck.toFirestore(): Map<String, Any?> = mapOf(
+        "status" to status.firestoreValue,
+        "metrics" to mismatches.map(SensorCheckRules::metricName),
+        "telemetry" to telemetry?.let { sensor ->
+            mapOf(
+                "ph_level" to sensor.phLevel,
+                "chlorine_ppm" to sensor.chlorinePpm,
+                "temperature_c" to sensor.temperatureC,
+                "salinity_gl" to sensor.salinityGl,
+                "source" to sensor.source,
+                "updated_at" to sensor.updatedAt?.let { Timestamp(Date.from(it)) },
+            )
+        },
+        "tolerances" to mapOf(
+            "ph" to tolerances.ph,
+            "chlorine" to tolerances.chlorine,
+            "temperature" to tolerances.temperature,
+            "salinity" to tolerances.salinity,
+        ),
+    )
+
     /** Inteiros ficam inteiros no Firestore (o stock físico é Integer ≥ 0 no dicionário de dados). */
     private fun Double.asFirestoreNumber(): Number = if (this % 1.0 == 0.0) toLong() else this
 
@@ -101,6 +131,10 @@ class FirestoreClosureRepository @Inject constructor(
     private companion object {
         /** Coleção do backoffice (movimentos de stock), ainda não descrita no modelo-dados.md. */
         const val STOCK_MOVEMENTS = "stock_movements"
+
+        /** Leitura feita pelo técnico (D-22); a telemetria tem `simulator` ou `sensor`. */
+        const val SOURCE_MANUAL = "manual"
+
         const val SOURCE_APPOINTMENT = "appointment"
     }
 }

@@ -140,6 +140,11 @@
     <string name="reading_error_out_of_range">Fora do intervalo válido (%1$s a %2$s).</string>
     <string name="reading_outside_ideal">Fora do ideal (%1$s a %2$s).</string>
     <string name="reading_ideal">Ideal: %1$s a %2$s</string>
+    <string name="sensor_values_now">Sensor da piscina: valores de agora mesmo.</string>
+    <string name="sensor_values_age">Sensor da piscina: valores de há %1$d min.</string>
+    <string name="sensor_unavailable">Sensor sem dados recentes: as leituras não são comparadas.</string>
+    <string name="sensor_value">Sensor: %1$s</string>
+    <string name="sensor_difference">Diferente do sensor (%1$s). Confirme a leitura: se estiver certa, o sensor pode estar avariado.</string>
     <string name="intervention_notes_title">Notas</string>
     <string name="intervention_notes_subtitle">Observações para o relatório, guardadas automaticamente</string>
     <string name="intervention_notes_label">Notas do técnico</string>

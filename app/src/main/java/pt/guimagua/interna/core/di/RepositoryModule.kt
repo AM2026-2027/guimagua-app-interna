@@ -17,6 +17,7 @@ import pt.guimagua.interna.data.repository.FirestorePoolReadingRepository
 import pt.guimagua.interna.data.repository.FirestorePoolRepository
 import pt.guimagua.interna.data.repository.FirestoreServiceRepository
 import pt.guimagua.interna.data.repository.FirestoreSettingsRepository
+import pt.guimagua.interna.data.repository.FirestoreTelemetryRepository
 import pt.guimagua.interna.domain.repository.AnomalyRepository
 import pt.guimagua.interna.domain.repository.AppointmentRepository
 import pt.guimagua.interna.domain.repository.ClientRepository
@@ -30,6 +31,7 @@ import pt.guimagua.interna.domain.repository.ServiceRepository
 import pt.guimagua.interna.domain.repository.SettingsRepository
 import pt.guimagua.interna.domain.repository.SimulationGenerator
 import pt.guimagua.interna.domain.repository.SurveyRepository
+import pt.guimagua.interna.domain.repository.TelemetryRepository
 
 /** Liga as interfaces dos repositórios do domínio às implementações com o Firebase. */
 @Module
@@ -71,6 +73,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindSurveyRepository(impl: FirebaseSurveyRepository): SurveyRepository
+
+    @Binds
+    abstract fun bindTelemetryRepository(impl: FirestoreTelemetryRepository): TelemetryRepository
 
     @Binds
     abstract fun bindSimulationGenerator(impl: FirebaseSimulationGenerator): SimulationGenerator
