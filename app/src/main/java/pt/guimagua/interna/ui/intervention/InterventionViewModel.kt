@@ -30,6 +30,7 @@ import pt.guimagua.interna.domain.repository.ClosureRepository
 import pt.guimagua.interna.domain.repository.ConsumableRepository
 import pt.guimagua.interna.domain.repository.PoolReadingRepository
 import pt.guimagua.interna.domain.repository.SettingsRepository
+import pt.guimagua.interna.domain.repository.TelemetryRepository
 import pt.guimagua.interna.ui.navigation.Routes
 import javax.inject.Inject
 
@@ -41,6 +42,7 @@ class InterventionViewModel @Inject constructor(
     private val appointmentRepository: AppointmentRepository,
     private val poolReadingRepository: PoolReadingRepository,
     private val settingsRepository: SettingsRepository,
+    private val telemetryRepository: TelemetryRepository,
     private val consumableRepository: ConsumableRepository,
     private val completeIntervention: CompleteInterventionUseCase,
     closureRepository: ClosureRepository,
@@ -55,6 +57,7 @@ class InterventionViewModel @Inject constructor(
 
     private var notesInitialized = false
     private var lastReadingRequested = false
+    private var telemetryRequested = false
     private var pendingNotes: String? = null
     private var notesJob: Job? = null
     private val requestedConsumables = mutableSetOf<String>()
@@ -117,6 +120,22 @@ class InterventionViewModel @Inject constructor(
                 val reading = poolReadingRepository.latestForPool(appointment.poolId).getOrNull()
                 _uiState.update { it.copy(lastReading = reading) }
             }
+        }
+        if (!telemetryRequested && appointment.poolId.isNotBlank()) {
+            telemetryRequested = true
+            observeTelemetry(appointment.poolId)
+        }
+    }
+
+    /**
+     * Valor do sensor em tempo real (D-22), para a comparação com as leituras manuais. Se falhar (ex.: sem
+     * permissão), o ecrã mostra "Sensor sem dados recentes" e o fecho grava `unavailable`.
+     */
+    private fun observeTelemetry(poolId: String) {
+        viewModelScope.launch {
+            telemetryRepository.observe(poolId)
+                .catch { _uiState.update { it.copy(telemetry = null) } }
+                .collect { telemetry -> _uiState.update { it.copy(telemetry = telemetry) } }
         }
     }
 
@@ -246,7 +265,16 @@ class InterventionViewModel @Inject constructor(
     fun onConfirmCompletion(clientPresent: Boolean, diagnosisPending: Boolean) {
         val state = _uiState.value
         val details = state.details ?: return
-        val result = completeIntervention(details, state.readings, state.notes, clientPresent, state.catalog, diagnosisPending)
+        val result = completeIntervention(
+            details = details,
+            readings = state.readings,
+            techNotes = state.notes,
+            clientPresent = clientPresent,
+            catalog = state.catalog,
+            diagnosisPending = diagnosisPending,
+            telemetry = state.telemetry,
+            tolerances = state.tolerances,
+        )
         if (result is CompleteResult.Completed) {
             // As notas vão no fecho; não é preciso a gravação pendente.
             notesJob?.cancel()

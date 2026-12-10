@@ -14,6 +14,10 @@ import pt.guimagua.interna.domain.model.ConsumableUsage
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.repository.ClosureRepository
 import pt.guimagua.interna.domain.repository.ClosureRequest
+import pt.guimagua.interna.domain.telemetry.PoolTelemetry
+import pt.guimagua.interna.domain.telemetry.SensorCheckStatus
+import pt.guimagua.interna.domain.telemetry.SensorTolerances
+import java.time.Instant
 
 class CompleteInterventionUseCaseTest {
 
@@ -62,6 +66,25 @@ class CompleteInterventionUseCaseTest {
         assertEquals("Tudo em ordem.", request.techNotes)
         assertEquals(listOf(StockChange("chlorine", -3.0, -1.0)), request.stockChanges)
         assertEquals(20.0, request.movements.single().stockBefore)
+        // Sem telemetria, a comparação fica registada como indisponível.
+        assertEquals(SensorCheckStatus.UNAVAILABLE, request.sensorCheck.status)
+    }
+
+    @Test
+    fun `a sensor mismatch is recorded but does not block the closure`() {
+        val now = Instant.parse("2026-12-10T15:00:00Z")
+        val telemetry = PoolTelemetry("pool-1", 8.0, 1.3, 26.5, null, "simulator", now.minusSeconds(120))
+
+        val result = useCase(
+            details(), readings, "", clientPresent = false, catalog,
+            telemetry = telemetry, tolerances = SensorTolerances.DEFAULT, now = now,
+        )
+
+        assertEquals(CompleteResult.Completed, result)
+        val check = repository.requests.single().sensorCheck
+        assertEquals(SensorCheckStatus.MISMATCH, check.status)
+        assertEquals(listOf(ReadingKind.PH), check.mismatches)
+        assertEquals(telemetry, check.telemetry)
     }
 
     @Test

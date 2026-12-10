@@ -19,6 +19,14 @@ data class AlertThresholdsDto(
     var temperatureMinC: Double? = null,
     @get:PropertyName("temperature_max_c") @set:PropertyName("temperature_max_c")
     var temperatureMaxC: Double? = null,
+    @get:PropertyName("sensor_tolerance_ph") @set:PropertyName("sensor_tolerance_ph")
+    var sensorTolerancePh: Double? = null,
+    @get:PropertyName("sensor_tolerance_chlorine_ppm") @set:PropertyName("sensor_tolerance_chlorine_ppm")
+    var sensorToleranceChlorinePpm: Double? = null,
+    @get:PropertyName("sensor_tolerance_temperature_c") @set:PropertyName("sensor_tolerance_temperature_c")
+    var sensorToleranceTemperatureC: Double? = null,
+    @get:PropertyName("sensor_tolerance_salinity_gl") @set:PropertyName("sensor_tolerance_salinity_gl")
+    var sensorToleranceSalinityGl: Double? = null,
 ) {
     fun toDomain(): AlertThresholds = AlertThresholds(
         phMin = phMin,
@@ -27,5 +35,9 @@ data class AlertThresholdsDto(
         chlorineMaxPpm = chlorineMaxPpm,
         temperatureMinC = temperatureMinC,
         temperatureMaxC = temperatureMaxC,
+        sensorTolerancePh = sensorTolerancePh,
+        sensorToleranceChlorinePpm = sensorToleranceChlorinePpm,
+        sensorToleranceTemperatureC = sensorToleranceTemperatureC,
+        sensorToleranceSalinityGl = sensorToleranceSalinityGl,
     )
 }
