@@ -35,7 +35,7 @@
     <string name="failure_account_disabled">Esta conta foi desativada. Contacte o administrador.</string>
     <string name="failure_network">Sem ligação à internet. Verifique a rede e tente de novo.</string>
     <string name="failure_too_many_attempts">Demasiadas tentativas. Aguarde uns minutos e tente de novo.</string>
-    <string name="failure_permission_denied">Sem permissão para ler o perfil da conta. Contacte o administrador.</string>
+    <string name="failure_permission_denied">Sem permissão para aceder ao perfil da conta. Contacte o administrador.</string>
     <string name="failure_profile_not_found">Esta conta não tem perfil na Guimágua. Contacte o administrador.</string>
     <string name="failure_inactive">Esta conta está inativa. Contacte o administrador.</string>
     <string name="failure_role_not_allowed">Esta conta não tem acesso à App Guimágua (só técnicos e comerciais).</string>
