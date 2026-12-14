@@ -48,4 +48,13 @@ class DtoMappingTest {
         assertEquals(ServiceType.COMMERCIAL_SURVEY, service.type)
         assertEquals(90, service.defaultDurationMin)
     }
+
+    @Test
+    fun pricesIncludeVatAndInvalidValuesCountAsUnpriced() {
+        assertEquals(12.5, ConsumableDto(unitPrice = 12.5).toDomain().unitPrice!!, 0.0)
+        assertNull(ConsumableDto().toDomain().unitPrice)
+        assertNull(ConsumableDto(unitPrice = -1.0).toDomain().unitPrice)
+        assertEquals(45.0, ServiceDto(basePrice = 45.0).toDomain().basePrice!!, 0.0)
+        assertNull(ServiceDto(basePrice = Double.NaN).toDomain().basePrice)
+    }
 }

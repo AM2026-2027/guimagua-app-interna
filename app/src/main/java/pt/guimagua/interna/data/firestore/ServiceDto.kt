@@ -22,6 +22,8 @@ data class ServiceDto(
     var description: String? = null,
     @get:PropertyName("is_active") @set:PropertyName("is_active")
     var isActive: Boolean = true,
+    @get:PropertyName("base_price") @set:PropertyName("base_price")
+    var basePrice: Double? = null,
 ) {
     fun toDomain(): Service = Service(
         id = id,
@@ -32,6 +34,7 @@ data class ServiceDto(
         baseConsumables = baseConsumables.map { it.toDomain() },
         description = description,
         isActive = isActive,
+        basePrice = basePrice?.takeIf { it.isFinite() && it >= 0 },
     )
 }
 

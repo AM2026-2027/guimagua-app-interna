@@ -18,6 +18,7 @@ object LisbonTime {
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", LOCALE).withZone(ZONE)
     private val DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", LOCALE).withZone(ZONE)
     private val DAY_HEADER = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", LOCALE)
+    private val WEEKDAY_SHORT = DateTimeFormatter.ofPattern("EEE", LOCALE)
 
     /** Dia de hoje em Lisboa. */
     fun today(now: Instant = Instant.now()): LocalDate = now.atZone(ZONE).toLocalDate()
@@ -37,6 +38,9 @@ object LisbonTime {
 
     /** Ex.: "quinta-feira, 4 de dezembro". */
     fun formatDayHeader(day: LocalDate): String = DAY_HEADER.format(day)
+
+    /** Ex.: "SEG", "SÁB" (faixa dos dias da semana). */
+    fun formatWeekdayShort(day: LocalDate): String = WEEKDAY_SHORT.format(day).removeSuffix(".").uppercase(LOCALE)
 
     data class ClosedOpenRange(val start: Instant, val endExclusive: Instant)
 }
