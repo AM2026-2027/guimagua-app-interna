@@ -18,12 +18,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import pt.guimagua.interna.R
 import pt.guimagua.interna.domain.model.UserRole
-import pt.guimagua.interna.ui.components.PlaceholderContent
 import pt.guimagua.interna.ui.theme.GuimaguaTheme
 
-/** Ecrã inicial com a navegação inferior. As abas dependem do perfil (técnico ou comercial). */
+/**
+ * Ecrã inicial com a navegação inferior. As abas dependem do perfil (técnico ou comercial).
+ * O conteúdo da agenda, das vistorias e do Perfil vem por parâmetro, para o ecrã continuar a funcionar nas pré-visualizações.
+ */
 @Composable
-fun HomeScreen(role: UserRole, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    role: UserRole,
+    todayContent: @Composable (Modifier) -> Unit,
+    surveysContent: @Composable (Modifier) -> Unit,
+    profileContent: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val tabs = tabsFor(role)
     var selectedTab by rememberSaveable(role) { mutableStateOf(tabs.first()) }
 
@@ -45,21 +53,9 @@ fun HomeScreen(role: UserRole, modifier: Modifier = Modifier) {
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when (selectedTab) {
-            HomeTab.TODAY -> PlaceholderContent(
-                title = stringResource(R.string.tab_today),
-                message = stringResource(R.string.today_placeholder),
-                modifier = contentModifier,
-            )
-            HomeTab.SURVEYS -> PlaceholderContent(
-                title = stringResource(R.string.tab_surveys),
-                message = stringResource(R.string.surveys_placeholder),
-                modifier = contentModifier,
-            )
-            HomeTab.PROFILE -> PlaceholderContent(
-                title = stringResource(R.string.tab_profile),
-                message = stringResource(R.string.profile_placeholder),
-                modifier = contentModifier,
-            )
+            HomeTab.TODAY -> todayContent(contentModifier)
+            HomeTab.SURVEYS -> surveysContent(contentModifier)
+            HomeTab.PROFILE -> profileContent(contentModifier)
         }
     }
 }
@@ -68,7 +64,7 @@ fun HomeScreen(role: UserRole, modifier: Modifier = Modifier) {
 @Composable
 private fun HomeScreenTechnicianPreview() {
     GuimaguaTheme {
-        HomeScreen(role = UserRole.TECHNICIAN)
+        HomeScreen(role = UserRole.TECHNICIAN, todayContent = {}, surveysContent = {}, profileContent = {})
     }
 }
 
@@ -76,6 +72,6 @@ private fun HomeScreenTechnicianPreview() {
 @Composable
 private fun HomeScreenCommercialPreview() {
     GuimaguaTheme {
-        HomeScreen(role = UserRole.COMMERCIAL)
+        HomeScreen(role = UserRole.COMMERCIAL, todayContent = {}, surveysContent = {}, profileContent = {})
     }
 }

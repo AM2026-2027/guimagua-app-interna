@@ -43,6 +43,15 @@ data class AppointmentDto(
     var clientName: String = "",
     @get:PropertyName("tech_name") @set:PropertyName("tech_name")
     var techName: String = "",
+    /** Campo novo (app, checkin-execucao): notas do técnico para o relatório. */
+    @get:PropertyName("tech_notes") @set:PropertyName("tech_notes")
+    var techNotes: String = "",
+    /** Campo novo (app, finalizacao-evidencias): caminho da assinatura do cliente no Storage. */
+    @get:PropertyName("signature_path") @set:PropertyName("signature_path")
+    var signaturePath: String? = null,
+    /** Campo novo (app, finalizacao-evidencias): hora em que a intervenção foi concluída. */
+    @get:PropertyName("checkout_timestamp") @set:PropertyName("checkout_timestamp")
+    var checkoutTimestamp: Timestamp? = null,
 ) {
     fun toDomain(): Appointment = Appointment(
         id = id,
@@ -63,6 +72,9 @@ data class AppointmentDto(
         ticketId = ticketId,
         clientName = clientName,
         techName = techName,
+        techNotes = techNotes,
+        signaturePath = signaturePath?.takeIf { it.isNotBlank() },
+        checkoutTimestamp = checkoutTimestamp?.toInstant(),
     )
 }
 

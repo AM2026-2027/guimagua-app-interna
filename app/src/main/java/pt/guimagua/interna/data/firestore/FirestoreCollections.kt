@@ -11,4 +11,7 @@ object FirestoreCollections {
     const val TICKETS = "tickets"
     const val POOL_READINGS = "pool_readings"
     const val SETTINGS = "settings"
+
+    /** Documento único dentro de `settings` (D-11). */
+    const val ALERT_THRESHOLDS_DOC = "alert_thresholds"
 }

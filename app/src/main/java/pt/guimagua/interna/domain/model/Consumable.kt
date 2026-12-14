@@ -13,4 +13,6 @@ data class Consumable(
     val sku: String?,
     val category: String?,
     val isActive: Boolean,
+    /** Preço por unidade em euros, com IVA incluído (D-20); `null` quando não está tabelado. */
+    val unitPrice: Double? = null,
 )

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pasta partilhada com a câmara do sistema pelo FileProvider (fotos da intervenção, card #111). -->
+<paths>
+    <cache-path name="captures" path="captures/" />
+</paths>

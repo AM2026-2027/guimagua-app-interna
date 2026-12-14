@@ -16,7 +16,12 @@ Kotlin, Jetpack Compose (Material 3), Navigation Compose, ViewModel + StateFlow,
 1. **JDK 21** e **Android Studio** com o SDK da plataforma 37.
 2. **Clonar num caminho sem acentos nem espaços**, por exemplo `C:\dev\guimagua\guimagua-app-interna`. No Windows, o Android Gradle Plugin recusa caminhos com caracteres não ASCII (como `Guimágua`). Se não puderes mudar de pasta, acrescenta `android.overridePathCheck=true` ao `gradle.properties` **do teu utilizador** (`%USERPROFILE%\.gradle\gradle.properties`), nunca ao do projeto.
 3. **`google-services.json`:** na [consola do Firebase](https://console.firebase.google.com/), projeto `guimagua-app` → Definições do projeto → as tuas apps → app Android `pt.guimagua.interna` → descarregar o ficheiro para `app/google-services.json`. O ficheiro está no `.gitignore` e não vai para o Git.
-4. Abrir a pasta no Android Studio e esperar pela sincronização do Gradle.
+4. **Base de email da equipa (D-16):** acrescentar ao `local.properties` a linha `staffEmailBase=…`, com o **mesmo valor** do `VITE_STAFF_EMAIL_BASE` do backoffice (está no `.env.local` dele). O técnico entra só com o `username` e a app monta o email da conta a partir desta base; sem ela, o login mostra "Falta configurar a base de email da equipa". O `local.properties` não vai para o Git. Depois de a acrescentar ou mudar, sincronizar o Gradle e voltar a compilar.
+5. Abrir a pasta no Android Studio e esperar pela sincronização do Gradle.
+
+## Regras do Firestore
+
+O primeiro acesso e a reposição da palavra-passe (D-16) só terminam se as regras deixarem o próprio utilizador pôr `must_change_password` a `false` no seu `users/{uid}` (e mexer só nesse campo e no `updated_at`). Sem essa regra, a palavra-passe muda no Firebase Auth, mas a app volta a pedir uma nova em cada login e mostra "Sem permissão para aceder ao perfil da conta".
 
 ## Comandos
 
