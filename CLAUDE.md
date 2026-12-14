@@ -11,6 +11,6 @@
   - GitHub CLI: `winget install GitHub.cli` e depois `gh auth login`.
   - `app/google-services.json` descarregado da consola do Firebase (projeto `guimagua-app`, app Android `pt.guimagua.interna`). Não vai para o Git.
   - O caminho do projeto não pode ter acentos (o Android Gradle Plugin recusa-o no Windows). Ver o `README.md`.
-- **Documentação:** está no repositório do backoffice. Lê só o card do módulo em causa (`docs/06-app-empresa/...`) e o `docs/modelo-dados.md`. Os protótipos estão como PNG nas pastas dos cards: abre-os com a ferramenta Read antes de propor a UI.
+- **Documentação:** está no repositório do backoffice. Lê `docs/06-app-guimagua/README.md` e o `docs/modelo-dados.md`. Os protótipos estão como PNG em `docs/06-app-guimagua/prototipos/`: abre-os com a ferramenta Read antes de propor a UI.
 - **Comandos Gradle:** no Git Bash `./gradlew …`; no PowerShell `.\gradlew.bat …`.
 - Fora das skills, não faças `git commit`, `git push`, `gh pr merge` nem acrescentes dependências sem aprovação explícita na conversa.
