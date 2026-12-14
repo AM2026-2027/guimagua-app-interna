@@ -5,6 +5,7 @@ import pt.guimagua.interna.domain.intervention.ClosureReadings
 import pt.guimagua.interna.domain.intervention.StockChange
 import pt.guimagua.interna.domain.intervention.StockMovement
 import pt.guimagua.interna.domain.model.ConsumableUsage
+import pt.guimagua.interna.domain.model.ConsumableUsageRecord
 import pt.guimagua.interna.domain.model.DataError
 import pt.guimagua.interna.domain.telemetry.SensorCheck
 
@@ -20,6 +21,10 @@ data class ClosureRequest(
     val consumablesUsed: List<ConsumableUsage>,
     val stockChanges: List<StockChange>,
     val movements: List<StockMovement>,
+    /** O que se grava em `consumables_used`: as quantidades com o nome e o preço de cada produto. */
+    val usageRecords: List<ConsumableUsageRecord> = consumablesUsed.map {
+        ConsumableUsageRecord(it.consumableId, it.quantityUsed, name = null, unit = null, unitPrice = null)
+    },
 )
 
 interface ClosureRepository {

@@ -4,6 +4,7 @@ import pt.guimagua.interna.domain.model.AppointmentStatus
 import pt.guimagua.interna.domain.model.Consumable
 import pt.guimagua.interna.domain.model.ConsumableQuantity
 import pt.guimagua.interna.domain.model.ConsumableUsage
+import pt.guimagua.interna.domain.model.ConsumableUsageRecord
 
 /** Motivos para não deixar concluir a intervenção. */
 enum class ClosureBlocker {
@@ -101,6 +102,19 @@ object ClosureRules {
             change.takeIf { it.physicalDelta != 0.0 || it.projectedDelta != 0.0 }
         }
     }
+
+    /** Produtos gastos com o nome, a unidade e o preço do catálogo no momento do fecho (RF-CLI03). */
+    fun usageRecords(used: List<ConsumableUsage>, catalog: Map<String, Consumable>): List<ConsumableUsageRecord> =
+        used.map { usage ->
+            val consumable = catalog[usage.consumableId]
+            ConsumableUsageRecord(
+                consumableId = usage.consumableId,
+                quantityUsed = usage.quantityUsed,
+                name = consumable?.name?.takeIf { it.isNotBlank() },
+                unit = consumable?.unit?.takeIf { it.isNotBlank() },
+                unitPrice = consumable?.unitPrice?.takeIf { it.isFinite() && it >= 0 },
+            )
+        }
 
     /** Um movimento de saída por produto gasto, com os dados do artigo no momento (como no backoffice). */
     fun movements(used: List<ConsumableUsage>, catalog: Map<String, Consumable>): List<StockMovement> =

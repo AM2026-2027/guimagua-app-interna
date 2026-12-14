@@ -41,8 +41,15 @@ class FirestoreClosureRepository @Inject constructor(
                 "status" to AppointmentStatus.COMPLETED.firestoreValue,
                 "checkout_timestamp" to now,
                 "tech_notes" to request.techNotes,
-                "consumables_used" to request.consumablesUsed.map { usage ->
-                    mapOf("consumable_id" to usage.consumableId, "quantity_used" to usage.quantityUsed.asFirestoreNumber())
+                "consumables_used" to request.usageRecords.map { usage ->
+                    buildMap {
+                        put("consumable_id", usage.consumableId)
+                        put("quantity_used", usage.quantityUsed.asFirestoreNumber())
+                        // Campos novos (RF-CLI03): o produto e o preço no momento, para o relatório do cliente.
+                        usage.name?.let { put("name", it) }
+                        usage.unit?.let { put("unit", it) }
+                        usage.unitPrice?.let { put("unit_price", it) }
+                    }
                 },
                 "updated_at" to now,
             ),
