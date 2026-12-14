@@ -21,10 +21,10 @@ Segue as regras de `AGENTS.md`, sobretudo as secções 3 (fronteiras), 4 (modelo
 ## 2. Ler a documentação do módulo (só a deste módulo)
 
 A documentação está no repositório do backoffice (`../guimagua-web-backoffice/docs/` ou no GitHub). Lê:
-1. O `README.md` do card em `docs/06-app-empresa/...`, **abrindo as imagens PNG** dos protótipos, e as `outras-versoes/` quando existirem.
-2. Os requisitos RF/RNF do módulo (`docs/01-requisitos/lista-requisitos/README.md`).
-3. `docs/modelo-dados.md`, as regras de validação do dicionário de dados e `docs/decisoes.md`.
-4. Os diagramas de classes mobile (`docs/02-arquitetura-e-dados/diagramas-classes-mobile/`), de sequência e de estados do serviço que digam respeito ao módulo. Prevalecem as decisões (ex.: Storage em vez de Google Drive, D-09).
+1. `docs/06-app-guimagua/README.md` (o que já está feito, as regras e os dados) e os protótipos em `docs/06-app-guimagua/prototipos/`, **abrindo as imagens PNG**. O card original, se for preciso, em `docs/_arquivo/trello/06-app-empresa/`.
+2. Os requisitos RF/RNF do módulo em `docs/01-requisitos/requisitos.md`.
+3. `docs/modelo-dados.md`, `docs/03-dados/validacoes.md` e `docs/decisoes.md`.
+4. A arquitetura das apps e os diagramas de sequência e de estados em `docs/02-arquitetura/` que digam respeito ao módulo. Os diagramas de classes mobile da 1.ª fase estão em `docs/_arquivo/trello/02-arquitetura-e-dados/diagramas-classes-mobile/`. Prevalecem as decisões (ex.: Storage em vez de Google Drive, D-09).
 
 ## 3. Inspecionar o código
 

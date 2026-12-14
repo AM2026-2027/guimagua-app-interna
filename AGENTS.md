@@ -11,8 +11,12 @@ Atua como Engenheiro Android Sénior. Em caso de conflito entre este ficheiro e 
 - **A documentação vive no repositório do backoffice** ([`AM2026-2027/guimagua-web-backoffice`](https://github.com/AM2026-2027/guimagua-web-backoffice), pasta `docs/`). Quando os dois repositórios estão lado a lado na mesma pasta, o caminho local é `../guimagua-web-backoffice/docs/`.
   - `docs/modelo-dados.md`: modelo de dados oficial (coleções e campos);
   - `docs/decisoes.md`: decisões tomadas (D-xx);
-  - `docs/06-app-empresa/`: cards, ecrãs e critérios de aceitação desta app;
-  - `docs/02-arquitetura-e-dados/`: diagramas de classes mobile, sequência e estados do serviço, e o dicionário de dados (regras de validação).
+  - `docs/06-app-guimagua/`: ecrãs, regras, dados, testes e limitações desta app; protótipos em `docs/06-app-guimagua/prototipos/`;
+  - `docs/01-requisitos/requisitos.md`: requisitos RF-TEC, RF-COM e RNF com o estado e a evidência;
+  - `docs/02-arquitetura/`: arquitetura das apps, diagramas de sequência e de estados;
+  - `docs/03-dados/`: regras de validação, regras de segurança, índices;
+  - `docs/09-testes/teste-final.md` e `docs/10-manuais/` (técnico e comercial);
+  - o material original do Trello (cards, diagramas de classes mobile) está em `docs/_arquivo/trello/`.
 - **Precedência:** `AGENTS.md` > `docs/decisoes.md` > `docs/modelo-dados.md` > cards do Trello, protótipos e diagramas. Os cards e diagramas são anteriores às decisões; quando as contradizem, prevalece a decisão. Exemplos: Google Drive → Firebase Storage (D-09); Custom Claims → `users/{uid}.role` (D-18); push FCM → notificações locais (D-17).
 
 ## 2. O que já existe na `main` (ler antes de propor)
@@ -23,7 +27,8 @@ Atua como Engenheiro Android Sénior. Em caso de conflito entre este ficheiro e 
 - `core/time/LisbonTime.kt`: datas em `Europe/Lisbon` e formatação PT-PT.
 - `domain/model/`: modelos do domínio e enums (`UserRole`, `AppointmentStatus`, `ServiceType`) com conversão de e para os valores do Firestore.
 - `data/firestore/`: DTOs com `@PropertyName` em `snake_case` e mapeamento para o domínio.
-- `ui/`: tema Guimágua, navegação (`login` → `change_password` → `home/{role}`) e ecrãs provisórios. A aba inicial depende do perfil: "Serviços do dia" (técnico) ou "Vistorias" (comercial), mais "Perfil".
+- `ui/`: tema Guimágua e navegação (`login` → `change_password` → `home/{role}`). A aba inicial depende do perfil: "Serviços do dia" (técnico) ou "Vistorias" (comercial), mais "Perfil".
+- **Funcionalidades implementadas** (descritas em `docs/06-app-guimagua/README.md`): login com username e primeiro acesso (`ui/auth/`); agenda do dia (`ui/agenda/`); intervenção completa: check-in, checklist, leituras com comparação ao sensor, notas, produtos, fotografias, anomalias, diagnóstico e orçamento, assinatura e fecho atómico (`ui/intervention/`); vistoria comercial com simulação por IA (`ui/survey/`); perfil (`ui/profile/`). Regras em `domain/` (`ClosureRules`, `ReadingRules`, `SensorCheckRules`, `AnomalyRules`, `DiagnosisRules`, `PhotoRules`, `SurveyRules`), com 172 testes unitários.
 - `scripts/check-layers.sh`: verificação das fronteiras entre camadas (corre também no CI).
 
 ## 3. Grupos, branches e fronteiras
@@ -56,7 +61,7 @@ Os cards da App Guimágua pertencem ao **Grupo B** (cards #109–#111). O produc
 
 ## 4. Modelo de dados
 
-- A fonte de verdade é `docs/modelo-dados.md` do backoffice: `users`, `clients`, `pools`, `services`, `consumables`, `appointments`, `tickets`, `pool_readings` e `settings`.
+- A fonte de verdade é `docs/modelo-dados.md` do backoffice: `users`, `clients`, `pools`, `services`, `consumables`, `stock_movements`, `appointments`, `tickets`, `pool_readings`, `pool_telemetry` e `settings`.
 - Campos em inglês `snake_case` no Firestore e `camelCase` no Kotlin, ligados com `@get:PropertyName` / `@set:PropertyName` nos DTOs de `data/firestore/`.
 - Campos novos só podem ser **acrescentados** (nunca renomear nem remover) e têm de aparecer no plano marcados como "campo novo — validar com a equipa web".
 - **Enums** em minúsculas `snake_case` no Firestore (D-07); o domínio usa `enum class` com `firestoreValue` e `fromFirestore(...)`. Valores desconhecidos não podem rebentar a app.
@@ -81,7 +86,7 @@ Os cards da App Guimágua pertencem ao **Grupo B** (cards #109–#111). O produc
    - As contas da equipa são criadas só no backoffice (D-08); a app nunca cria contas.
    - Nunca publicar regras do Firestore ou do Storage (D-13); as regras novas que a app precise entram no plano do módulo.
 7. **Notificações:** só **locais** (D-17), sem FCM. A permissão `POST_NOTIFICATIONS` e o canal entram no primeiro módulo que precisar deles.
-8. **Identidade visual:** cores da D-03 em `ui/theme/Color.kt` (primária `#0B4F6C`, primária escura `#083B51`, fundo `#F4F7F9`); usar `MaterialTheme.colorScheme`, nunca cores soltas nos ecrãs. Seguir os protótipos de `docs/06-app-empresa/`.
+8. **Identidade visual:** cores da D-03 em `ui/theme/Color.kt` (primária `#0B4F6C`, primária escura `#083B51`, fundo `#F4F7F9`); usar `MaterialTheme.colorScheme`, nunca cores soltas nos ecrãs. Seguir os protótipos de `docs/06-app-guimagua/prototipos/`.
 
 ## 6. Arquitetura em camadas
 
@@ -99,7 +104,7 @@ Fluxo unidirecional obrigatório: `ui (Composable)` → `ViewModel` → `Reposit
 ## 7. Modo de trabalho: Planear → Aprovar → Executar → Provar
 
 1. **Planear (sem escrever código):**
-   - Ler o card do módulo em `docs/06-app-empresa/`, o modelo de dados e o código existente.
+   - Ler `docs/06-app-guimagua/README.md` (o que já está feito), o modelo de dados e o código existente; o card original, se for preciso, em `docs/_arquivo/trello/06-app-empresa/`.
    - Confirmar o branch (`git branch --show-current`) e avisar se for `main`, `grupo-a` ou `grupo-b`.
    - Apresentar um plano curto: ficheiros por camada; coleções e campos (existentes vs. novos); consultas ao Firestore e regras de segurança necessárias; dúvidas, cada uma com uma proposta.
    - **Parar e esperar aprovação** antes de editar, acrescentar dependências ou fazer commits.

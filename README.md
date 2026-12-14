@@ -2,14 +2,14 @@
 
 App Guimágua: app Android da equipa técnica e comercial da Guimágua.
 
-- **Técnico:** agenda do dia, check-in, checklist, leituras da água, consumíveis, fotografias e anomalias.
-- **Comercial:** visitas de vistoria e levantamento para orçamento.
+- **Técnico:** agenda do dia, check-in, checklist, leituras da água com comparação ao sensor, produtos aplicados, fotografias, assinatura do cliente, anomalias, diagnóstico de avarias com orçamento e fecho atómico; funciona sem rede.
+- **Comercial:** vistorias com tipo de projeto, foto do local, medidas e simulação da piscina por IA (Firebase AI Logic).
 
-As regras de engenharia estão no [`AGENTS.md`](AGENTS.md). A documentação do projeto (requisitos, modelo de dados, decisões e cards) está no repositório do backoffice: [`AM2026-2027/guimagua-web-backoffice/docs`](https://github.com/AM2026-2027/guimagua-web-backoffice/tree/main/docs).
+As regras de engenharia estão no [`AGENTS.md`](AGENTS.md). A documentação do projeto está no repositório do backoffice: [`docs/`](https://github.com/AM2026-2027/guimagua-web-backoffice/tree/main/docs). Desta app: [`docs/06-app-guimagua/`](https://github.com/AM2026-2027/guimagua-web-backoffice/tree/main/docs/06-app-guimagua) (ecrãs, regras, dados, testes), manuais do [técnico](https://github.com/AM2026-2027/guimagua-web-backoffice/blob/main/docs/10-manuais/tecnico.md) e do [comercial](https://github.com/AM2026-2027/guimagua-web-backoffice/blob/main/docs/10-manuais/comercial.md), e o [guião do teste final](https://github.com/AM2026-2027/guimagua-web-backoffice/blob/main/docs/09-testes/teste-final.md).
 
 ## Stack
 
-Kotlin, Jetpack Compose (Material 3), Navigation Compose, ViewModel + StateFlow, Hilt e Firebase (Auth, Firestore com cache offline, Storage e Crashlytics). `minSdk` 26, `targetSdk` 37.
+Kotlin, Jetpack Compose (Material 3), Navigation Compose, ViewModel + StateFlow, Hilt e Firebase (Auth, Firestore com cache offline, Storage, AI Logic e Crashlytics). `minSdk` 26, `targetSdk` 37.
 
 ## Preparar o ambiente
 
