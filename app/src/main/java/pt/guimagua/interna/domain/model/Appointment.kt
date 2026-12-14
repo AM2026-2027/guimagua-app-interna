@@ -39,3 +39,16 @@ data class ConsumableUsage(
     val consumableId: String,
     val quantityUsed: Double,
 )
+
+/**
+ * Linha de `consumables_used` gravada no fecho, com o nome, a unidade e o preço do produto nesse momento
+ * (campos novos, RF-CLI03): o relatório da App Cliente mostra-os sem ler `consumables`, com o preço que se
+ * aplicou. `unitPrice` em euros, com IVA incluído (D-20); `null` quando o produto não tem preço tabelado.
+ */
+data class ConsumableUsageRecord(
+    val consumableId: String,
+    val quantityUsed: Double,
+    val name: String?,
+    val unit: String?,
+    val unitPrice: Double?,
+)

@@ -8,6 +8,7 @@ import pt.guimagua.interna.domain.model.AppointmentStatus
 import pt.guimagua.interna.domain.model.Consumable
 import pt.guimagua.interna.domain.model.ConsumableQuantity
 import pt.guimagua.interna.domain.model.ConsumableUsage
+import pt.guimagua.interna.domain.model.ConsumableUsageRecord
 
 class ClosureRulesTest {
 
@@ -121,5 +122,19 @@ class ClosureRulesTest {
         )
         assertEquals(StockMovement("a", "Produto a", "SKU-a", "kg", 2.0, 10.0, 8.0), movements[0])
         assertEquals(StockMovement("x", null, null, null, 1.0, null, null), movements[1])
+    }
+
+    @Test
+    fun `usage records keep the product name, unit and price of the moment`() {
+        val records = ClosureRules.usageRecords(
+            used = listOf(ConsumableUsage("a", 2.0), ConsumableUsage("b", 1.0), ConsumableUsage("x", 0.5)),
+            catalog = mapOf(
+                "a" to consumable("a", 10.0).copy(unitPrice = 12.5),
+                "b" to consumable("b", 5.0).copy(unitPrice = Double.NaN),
+            ),
+        )
+        assertEquals(ConsumableUsageRecord("a", 2.0, "Produto a", "kg", 12.5), records[0])
+        assertEquals(ConsumableUsageRecord("b", 1.0, "Produto b", "kg", null), records[1])
+        assertEquals(ConsumableUsageRecord("x", 0.5, null, null, null), records[2])
     }
 }

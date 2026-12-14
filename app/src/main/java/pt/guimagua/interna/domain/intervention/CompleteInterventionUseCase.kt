@@ -60,6 +60,7 @@ class CompleteInterventionUseCase @Inject constructor(
                 consumablesUsed = used,
                 stockChanges = ClosureRules.stockChanges(used, details.service?.baseConsumables.orEmpty(), catalog.keys),
                 movements = ClosureRules.movements(used, catalog),
+                usageRecords = ClosureRules.usageRecords(used, catalog),
             ),
         )
         return CompleteResult.Completed
